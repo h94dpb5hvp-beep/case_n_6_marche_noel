@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>M + T · 224 — Case n°6 · Grand Village de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5d08a;
+    --gold-bright: #fde68a;
+    --rose: #fb7185;
+    --emerald: #34d399;
+    --cream: #fff7ed;
+    --glass: rgba(10, 16, 30, 0.86);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #060b19;
+    color: var(--cream);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  #worldCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #worldCanvas:active {
+    cursor: grabbing;
+  }
+
+  /* ÉCRAN D'ACCUEIL / NOTICE — THÈME VILLAGE DE NOËL ÉPURÉ (SAPIN NUIT, NEIGE & OR CHAUD) */
+  .welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: radial-gradient(circle at 50% 20%, rgba(15, 42, 34, 0.88), rgba(7, 16, 24, 0.95));
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+
+  .welcome-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .welcome-card {
+    width: 100%;
+    max-width: 430px;
+    background: linear-gradient(180deg, rgba(16, 40, 34, 0.96) 0%, rgba(9, 21, 26, 0.98) 100%);
+    border: 1px solid rgba(245, 208, 138, 0.45);
+    border-radius: 26px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78), 0 0 36px rgba(245, 208, 138, 0.14);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(245, 208, 138, 0.14);
+    border: 1px solid rgba(245, 208, 138, 0.38);
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .welcome-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.85rem, 5.8vw, 2.45rem);
+    font-style: italic;
+    font-weight: 700;
+    color: var(--gold-bright);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .welcome-text {
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .guide-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(245, 208, 138, 0.25);
+    border-radius: 16px;
+    padding: 13px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.81rem;
+    color: #fff7ed;
+    margin-bottom: 16px;
+  }
+
+  .guide-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 22px;
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #fde68a 0%, #d97706 100%);
+    color: #1f0a11;
+    box-shadow: 0 10px 26px rgba(245, 208, 138, 0.35);
+    transition: transform 0.18s ease;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  /* INTERRUPTEURS DYNAMIQUES STYLE iPHONE AU-DESSUS DES ATTRACTIONS */
+  #floatingSwitches {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .ios-pill-wrapper {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(12, 18, 34, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    padding: 5px 10px 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.25s ease, transform 0.15s ease;
+  }
+
+  .ios-pill-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+
+  .ios-switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background: rgba(120, 120, 128, 0.42);
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ios-switch.on {
+    background: #34c759;
+    box-shadow: 0 0 12px rgba(52, 199, 89, 0.55);
+  }
+
+  .ios-switch-knob {
+    display: block;
+    width: 18px;
+    height: 18px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ios-switch.on .ios-switch-knob {
+    transform: translateX(18px);
+  }
+
+  /* HUD HAUT */
+  .hud-top {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .hud-pill {
+    pointer-events: auto;
+    background: var(--glass);
+    border: 1px solid rgba(245, 208, 138, 0.4);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .hud-btn {
+    cursor: pointer;
+    color: var(--cream);
+  }
+
+  .hud-btn:active {
+    transform: scale(0.94);
+  }
+
+  .hud-reward-btn {
+    background: linear-gradient(135deg, rgba(245, 208, 138, 0.28), rgba(217, 119, 6, 0.42));
+    border: 1.5px solid #fde68a;
+    color: #fff7ed;
+    box-shadow: 0 0 18px rgba(245, 208, 138, 0.42);
+    animation: pulseRewardBtn 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseRewardBtn {
+    0%, 100% { box-shadow: 0 0 12px rgba(245, 208, 138, 0.35); transform: scale(1); }
+    50% { box-shadow: 0 0 22px rgba(253, 230, 138, 0.75); transform: scale(1.03); }
+  }
+
+  /* PANNEAU GAUCHE : MISSIONS & INDICES */
+  .mission-panel {
+    position: fixed;
+    top: 52px;
+    left: 10px;
+    z-index: 28;
+    width: min(275px, 76vw);
+    max-height: calc(100vh - 220px);
+    background: var(--glass);
+    border: 1px solid rgba(245, 208, 138, 0.4);
+    border-radius: 18px;
+    padding: 11px 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .mission-panel.collapsed {
+    transform: translateX(calc(-100% - 16px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mission-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(245, 208, 138, 0.22);
+    margin-bottom: 8px;
+  }
+
+  .mission-list {
+    list-style: none;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 2px;
+  }
+
+  .mission-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 8px 9px;
+    font-size: 0.74rem;
+    line-height: 1.38;
+    color: #f8fafc;
+    transition: all 0.35s ease;
+  }
+
+  .mission-item strong {
+    display: block;
+    color: var(--gold);
+    font-size: 0.76rem;
+    margin-bottom: 2px;
+  }
+
+  .mission-item.completed {
+    background: rgba(52, 211, 153, 0.08);
+    border-color: rgba(52, 211, 153, 0.28);
+    color: #94a3b8;
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+
+  .mission-item.completed strong {
+    color: var(--emerald);
+    text-decoration: line-through;
+  }
+
+  /* BOUTON FLÈCHE EN BAS À GAUCHE POUR REVENIR EN ARRIÈRE */
+  .back-btn {
+    position: fixed;
+    bottom: 148px;
+    left: 12px;
+    z-index: 34;
+    background: var(--glass);
+    border: 1.5px solid rgba(245, 208, 138, 0.65);
+    color: var(--gold-bright);
+    border-radius: 999px;
+    padding: 10px 15px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+    transition: all 0.2s ease;
+  }
+
+  .back-btn:active {
+    transform: scale(0.94);
+  }
+
+  .back-btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  /* BULLE DE DIALOGUE DES VENDEURS */
+  .vendor-dialog {
+    position: fixed;
+    bottom: 196px;
+    left: 50%;
+    transform: translateX(-50%) translateY(15px);
+    z-index: 35;
+    width: min(500px, 92vw);
+    background: linear-gradient(180deg, rgba(35, 19, 34, 0.96) 0%, rgba(15, 10, 22, 0.97) 100%);
+    border: 1.5px solid rgba(245, 208, 138, 0.7);
+    border-radius: 20px;
+    padding: 13px 15px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(245, 208, 138, 0.2);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vendor-dialog.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .vendor-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .vendor-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--gold-bright);
+  }
+
+  .vendor-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .vendor-text {
+    font-size: 0.83rem;
+    line-height: 1.48;
+    color: #f1f5f9;
+  }
+
+  /* INVENTAIRE EN BAS */
+  .bottom-dock {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 28;
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .toast-bar {
+    background: var(--glass);
+    border: 1px solid rgba(245, 208, 138, 0.38);
+    border-radius: 14px;
+    padding: 7px 12px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 1.06rem;
+    color: var(--cream);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  }
+
+  .inventory-bar {
+    pointer-events: auto;
+    background: var(--glass);
+    border: 1px solid rgba(245, 208, 138, 0.42);
+    border-radius: 18px;
+    padding: 8px 10px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  }
+
+  .inv-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .inv-slots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .inv-slot {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(245, 208, 138, 0.35);
+    border-radius: 12px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    transition: all 0.3s ease;
+  }
+
+  .inv-slot .slot-icon {
+    font-size: 1.25rem;
+    filter: grayscale(1) opacity(0.32);
+    transition: all 0.3s ease;
+  }
+
+  .inv-slot .slot-name {
+    font-size: 0.62rem;
+    color: #94a3b8;
+    margin-top: 2px;
+    line-height: 1.15;
+  }
+
+  .inv-slot.collected {
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+  }
+
+  .inv-slot.collected .slot-icon {
+    filter: none;
+    transform: scale(1.1);
+  }
+
+  .inv-slot.collected .slot-name {
+    color: #ecfdf5;
+    font-weight: 600;
+  }
+
+  /* MODALE FINALE — THÈME VILLAGE DE NOËL ÉPURÉ (SAPIN NUIT, NEIGE & OR) */
+  .invite-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: radial-gradient(circle at 50% 25%, rgba(15, 42, 34, 0.84), rgba(7, 16, 24, 0.92));
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .invite-overlay.open {
+    display: flex;
+    animation: popModal 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes popModal {
+    from { opacity: 0; transform: scale(0.92) translateY(14px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .invite-card {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(180deg, rgba(16, 40, 34, 0.97) 0%, rgba(9, 21, 26, 0.99) 100%);
+    border: 1px solid rgba(245, 208, 138, 0.52);
+    border-radius: 26px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.8), 0 0 38px rgba(245, 208, 138, 0.18);
+  }
+
+  /* MESSAGE SUBTIL AU MILIEU DE L'ÉCRAN QUAND LES 5 OBJETS SONT TROUVÉS */
+  .center-gift-prompt {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    z-index: 36;
+    background: rgba(12, 32, 27, 0.86);
+    border: 1px solid rgba(245, 208, 138, 0.65);
+    border-radius: 999px;
+    padding: 11px 22px;
+    color: #fff7ed;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.15rem, 3.8vw, 1.42rem);
+    letter-spacing: 0.02em;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 208, 138, 0.3);
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .center-gift-prompt.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+    animation: gentleFloatPrompt 2.4s ease-in-out infinite;
+  }
+
+  @keyframes gentleFloatPrompt {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -54%) scale(1.03); }
+  }
+
+  /* ENCART VALIDÉ DANS LE PANNEAU DE GAUCHE UNE FOIS L'INVENTAIRE COMPLET */
+  .inventory-complete-banner {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.34));
+    border: 1.5px solid rgba(52, 211, 153, 0.78);
+    border-radius: 14px;
+    padding: 13px 12px;
+    margin-bottom: 9px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+  }
+
+  .inventory-complete-banner .check-big {
+    font-size: 1.55rem;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .inventory-complete-banner strong {
+    display: block;
+    color: #a7f3d0;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .inventory-complete-banner span {
+    display: block;
+    color: #ecfdf5;
+    font-size: 0.74rem;
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  .invite-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.9rem, 5.5vw, 2.45rem);
+    font-style: italic;
+    color: var(--gold-bright);
+    margin: 6px 0 10px;
+    line-height: 1.12;
+  }
+
+  .invite-msg {
+    font-size: 0.9rem;
+    color: #ffe4e6;
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .perks-list {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(245, 208, 138, 0.45);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+  }
+
+  .perk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(253, 164, 175, 0.3);
+    color: #ffe4e6;
+    border-radius: 999px;
+    padding: 11px 20px;
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .accepted-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="worldCanvas"></canvas>
+
+<!-- =============================================================== -->
+<!-- BOUTONS DYNAMIQUES STYLE iPHONE AU-DESSUS DES ATTRACTIONS       -->
+<!-- =============================================================== -->
+<div id="floatingSwitches"></div>
+
+<!-- =============================================================== -->
+<!-- 1. NOTICE D'UTILISATION AU DÉMARRAGE                            -->
+<!-- =============================================================== -->
+<div class="welcome-overlay" id="welcomeOverlay">
+  <div class="welcome-card">
+    <div class="badge">✦ Case n°6 · M + T · 224 ✦</div>
+    <h1 class="welcome-title">Le Village de Noël</h1>
+    <p class="welcome-text">
+      Flâne entre les chalets illuminés et réunis les <strong>5 trésors cachés</strong> pour débloquer ta surprise au pied du grand sapin.
+    </p>
+
+    <div class="guide-box">
+      <div class="guide-item">
+        <span>⬆️</span>
+        <div><strong>Se déplacer :</strong> touche les flèches blanches au sol (glisse pour regarder autour).</div>
+      </div>
+      <div class="guide-item">
+        <span>💬</span>
+        <div><strong>Indices :</strong> approche un chalet et touche son marchand.</div>
+      </div>
+      <div class="guide-item">
+        <span>🎁</span>
+        <div><strong>Trésors :</strong> récupère les 5 objets sur les étals.</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="startBtn" type="button">✨ Entrer dans le village</button>
+  </div>
+</div>
+
+<!-- =============================================================== -->
+<!-- 2. HUD SUPÉRIEUR                                                -->
+<!-- =============================================================== -->
+<header class="hud-top">
+  <div class="hud-group">
+    <button class="hud-pill hud-btn" id="toggleMissionsBtn" type="button">📜 Missions (0/5)</button>
+    <button class="hud-pill hud-btn hud-reward-btn" id="viewRewardBtn" type="button" style="display:none;">🎁 Voir ma récompense</button>
+  </div>
+  <div class="hud-group">
+    <button class="hud-pill hud-btn" id="musicToggleBtn" type="button">🎵 Musique : ON</button>
+    <button class="hud-pill hud-btn" id="openHelpBtn" type="button">ℹ️ Aide</button>
+  </div>
+</header>
+
+<!-- =============================================================== -->
+<!-- 3. PANNEAU GAUCHE : LISTE DES MISSIONS & INDICES                -->
+<!-- =============================================================== -->
+<aside class="mission-panel" id="missionPanel">
+  <div class="mission-header">
+    <span>📜 Indices &amp; Missions</span>
+    <span id="missionCountBadge">0 / 5</span>
+  </div>
+  <ul class="mission-list" id="missionList"></ul>
+</aside>
+
+<!-- =============================================================== -->
+<!-- 4. BOUTON FLÈCHE EN BAS À GAUCHE POUR REVENIR EN ARRIÈRE        -->
+<!-- =============================================================== -->
+<button class="back-btn" id="backStepBtn" type="button" title="Revenir à l'étape précédente">
+  ⬅ Retour
+</button>
+
+<!-- =============================================================== -->
+<!-- 5. BULLE DE DIALOGUE DES VENDEURS                               -->
+<!-- =============================================================== -->
+<div class="vendor-dialog" id="vendorDialog">
+  <div class="vendor-top">
+    <div class="vendor-name" id="vendorName">🧑‍🍳 Commerçant</div>
+    <button class="vendor-close" id="closeVendorBtn" type="button">✕</button>
+  </div>
+  <p class="vendor-text" id="vendorText"></p>
+</div>
+
+<div class="center-gift-prompt" id="centerGiftPrompt">
+  ✨ Tous les trésors sont réunis — va chercher ton cadeau au pied du sapin !
+</div>
+
+<!-- =============================================================== -->
+<!-- 6. DOCK INFÉRIEUR : MESSAGE + INVENTAIRE DES OBJETS             -->
+<!-- =============================================================== -->
+<div class="bottom-dock">
+  <div class="toast-bar" id="statusMsg">« Touche une flèche blanche devant toi pour avancer comme sur Google Maps, ou regarde un marchand pour lui parler ! »</div>
+
+  <div class="inventory-bar">
+    <div class="inv-title">
+      <span>🎒 Mon Inventaire de Noël</span>
+      <span id="invStatusText">5 objets à trouver</span>
+    </div>
+    <div class="inv-slots" id="invSlots"></div>
+  </div>
+</div>
+
+<!-- =============================================================== -->
+<!-- 7. MODALE INVITATION AU MARCHÉ DE NOËL                          -->
+<!-- =============================================================== -->
+<div class="invite-overlay" id="inviteOverlay">
+  <div class="invite-card">
+    <div class="badge">✦ Case n°6 · Cadeau Débloqué ✦</div>
+    <h2 class="invite-title">Bon pour un Marché de Noël</h2>
+    <p class="invite-msg">
+      Les 5 trésors sont réunis ! Ce bon t'invite à une vraie sortie tous les deux au marché de Noël.
+    </p>
+
+    <div class="perks-list">
+      <div class="perk-row">
+        <span>✨</span>
+        <div>Balade main dans la main sous les illuminations</div>
+      </div>
+      <div class="perk-row">
+        <span>🧇</span>
+        <div>Gourmandises &amp; boisson chaude au choix</div>
+      </div>
+      <div class="perk-row">
+        <span>🎡</span>
+        <div>Tour de grande roue &amp; souvenirs ensemble</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="saveGiftBtn" type="button">🎁 Enregistrer mon cadeau</button>
+    <button class="btn-ghost" id="closeInviteBtn" type="button">🎄 Revenir sur le marché de Noël</button>
+
+    <div class="accepted-box" id="acceptedBox" style="text-align:center;">
+      <div id="saveFeedbackText" style="margin-bottom:8px;">🎉 Ton bon cadeau est prêt !</div>
+      <img id="giftVoucherPreview" alt="Bon pour un Marché de Noël M + T" style="display:none; width:100%; max-width:280px; border-radius:14px; border:1.5px solid #f5d08a; margin:6px auto 8px; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,0.6);" />
+      <div id="tapImageHint" style="display:none; font-size:0.75rem; color:#fde68a;">📲 Sur téléphone : appuie sur l'image pour la partager ou l'enregistrer dans tes Photos.</div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+
+  // =====================================================================
+  // 1. MUSIQUE DE BOÎTE À MUSIQUE DE NOËL (WEB AUDIO API)
+  // =====================================================================
+  let audioCtx = null;
+  let musicEnabled = true;
+  let musicTimer = null;
+  let noteStep = 0;
+
+  const CHRISTMAS_MELODY = [
+    [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+    [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+    [329.63, 0.32], [392.00, 0.32], [261.63, 0.45], [293.66, 0.22], [329.63, 0.95],
+    [349.23, 0.32], [349.23, 0.32], [349.23, 0.45], [349.23, 0.22],
+    [349.23, 0.32], [329.63, 0.32], [329.63, 0.32], [329.63, 0.32],
+    [329.63, 0.32], [293.66, 0.32], [293.66, 0.32], [329.63, 0.32], [293.66, 0.64], [392.00, 0.75]
+  ];
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playMusicBoxNote(freq, dur) {
+    if (!musicEnabled) return;
+    try {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harm = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      harm.type = 'triangle';
+      harm.frequency.setValueAtTime(freq * 2, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.35);
+      osc.connect(gain);
+      harm.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      harm.start(now);
+      osc.stop(now + dur + 0.38);
+      harm.stop(now + dur + 0.38);
+    } catch (e) {}
+  }
+
+  function scheduleNextNote() {
+    if (!musicEnabled) return;
+    const [freq, dur] = CHRISTMAS_MELODY[noteStep % CHRISTMAS_MELODY.length];
+    playMusicBoxNote(freq, dur);
+    noteStep++;
+    musicTimer = setTimeout(scheduleNextNote, dur * 1050);
+  }
+
+  function startBackgroundMusic() {
+    if (musicTimer) clearTimeout(musicTimer);
+    if (musicEnabled) scheduleNextNote();
+  }
+
+  function playChime(freq = 660, duration = 0.28, type = 'sine') {
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  const musicToggleBtn = document.getElementById('musicToggleBtn');
+  musicToggleBtn.addEventListener('click', () => {
+    musicEnabled = !musicEnabled;
+    musicToggleBtn.textContent = musicEnabled ? '🎵 Musique : ON' : '🔇 Musique : OFF';
+    if (musicEnabled) startBackgroundMusic();
+    else if (musicTimer) clearTimeout(musicTimer);
+  });
+
+  // =====================================================================
+  // 2. INITIALISATION SCÈNE 3D PREMIÈRE PERSONNE
+  // =====================================================================
+  const canvas = document.getElementById('worldCanvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060c1d);
+  scene.fog = new THREE.FogExp2(0x060c1d, 0.0105);
+
+  const EYE_HEIGHT = 1.72;
+  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 230);
+  camera.rotation.order = 'YXZ';
+
+  const camPos = new THREE.Vector3(0, EYE_HEIGHT, 20);
+  const targetCamPos = new THREE.Vector3(0, EYE_HEIGHT, 20);
+  let yaw = 0;
+  let pitch = 0.01;
+  camera.position.copy(camPos);
+
+  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 0.68);
+  scene.add(hemiLight);
+
+  const moonLight = new THREE.DirectionalLight(0xbae6fd, 0.95);
+  moonLight.position.set(25, 42, 22);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.width = 2048;
+  moonLight.shadow.mapSize.height = 2048;
+  moonLight.shadow.camera.near = 5;
+  moonLight.shadow.camera.far = 115;
+  const d = 38;
+  moonLight.shadow.camera.left = -d;
+  moonLight.shadow.camera.right = d;
+  moonLight.shadow.camera.top = d;
+  moonLight.shadow.camera.bottom = -d;
+  scene.add(moonLight);
+
+  // =====================================================================
+  // 3. TERRAIN ORGANIQUE, PAVÉS & FORÊT ENNEIGÉE
+  // =====================================================================
+  function getTerrainHeight(x, z) {
+    const distAlley = Math.abs(x) - 6.0;
+    const distCross = Math.abs(z + 8) - 6.5;
+    const distPlaza = Math.hypot(x, z + 10) - 11.0;
+    const minDist = Math.min(distAlley, Math.max(distCross, Math.abs(x) - 15.5), distPlaza);
+    const hillMask = THREE.MathUtils.smoothstep(minDist, 3.5, 36.0);
+
+    const hills =
+      Math.sin(x * 0.08 + 0.4) * Math.cos(z * 0.07 - 0.2) * 8.5 +
+      Math.cos(x * 0.045 - z * 0.05) * 11.0;
+
+    return Math.max(0, hillMask * (hills + 9.0));
+  }
+
+  function createSnowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 600; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(203,213,225,0.45)';
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(24, 24);
+    return tex;
+  }
+
+  function createCobbleTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, 256, 256);
+    const shades = ['#334155', '#475569', '#3b4252', '#2e3440'];
+    for (let row = 0; row < 8; row++) {
+      const offset = (row % 2) * 16;
+      for (let col = 0; col < 8; col++) {
+        ctx.fillStyle = shades[(row + col) % shades.length];
+        ctx.beginPath();
+        ctx.roundRect(col * 32 + offset - 14, row * 32 + 2, 28, 28, 6);
+        ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 28);
+    return tex;
+  }
+
+  const groundGeo = new THREE.PlaneGeometry(160, 160, 120, 120);
+  groundGeo.rotateX(-Math.PI / 2);
+  const gPos = groundGeo.attributes.position;
+  for (let i = 0; i < gPos.count; i++) {
+    const vx = gPos.getX(i);
+    const vz = gPos.getZ(i);
+    gPos.setY(i, getTerrainHeight(vx, vz));
+  }
+  groundGeo.computeVertexNormals();
+
+  const groundMesh = new THREE.Mesh(
+    groundGeo,
+    new THREE.MeshStandardMaterial({ map: createSnowTexture(), roughness: 0.85, metalness: 0.04 })
+  );
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
+
+  const cobbleTex = createCobbleTexture();
+  function buildPathStrip(w, l, x, z) {
+    const path = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, l),
+      new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.88 })
+    );
+    path.rotation.x = -Math.PI / 2;
+    path.position.set(x, 0.02, z);
+    path.receiveShadow = true;
+    scene.add(path);
+  }
+  buildPathStrip(5.6, 44, 0, 1);
+  buildPathStrip(28, 5.6, 0, -9.5);
+
+  function buildBgPine(x, z, scale = 1) {
+    const g = new THREE.Group();
+    const gy = getTerrainHeight(x, z);
+    g.position.set(x, gy, z);
+    g.scale.setScalar(scale);
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.42, 1.8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x3b1d14 })
+    );
+    trunk.position.y = 0.9;
+    g.add(trunk);
+
+    [
+      { r: 2.1, h: 2.4, y: 2.3, col: 0x0f3d22 },
+      { r: 1.65, h: 2.1, y: 3.6, col: 0x14532d },
+      { r: 1.15, h: 1.8, y: 4.8, col: 0x166534 }
+    ].forEach((lv) => {
+      const c = new THREE.Mesh(
+        new THREE.ConeGeometry(lv.r, lv.h, 10),
+        new THREE.MeshStandardMaterial({ color: lv.col, roughness: 0.88 })
+      );
+      c.position.y = lv.y;
+      g.add(c);
+      const snowCap = new THREE.Mesh(
+        new THREE.ConeGeometry(lv.r * 0.72, lv.h * 0.42, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 })
+      );
+      snowCap.position.y = lv.y + lv.h * 0.32;
+      g.add(snowCap);
+    });
+    scene.add(g);
+  }
+
+  for (let i = 0; i < 65; i++) {
+    const angle = (i / 65) * Math.PI * 2;
+    const radius = 25 + (i % 5) * 4.5 + Math.sin(i * 3.1) * 2.5;
+    const px = Math.cos(angle) * radius;
+    const pz = Math.sin(angle) * radius - 4;
+    buildBgPine(px, pz, 0.9 + (i % 4) * 0.35);
+  }
+
+  // =====================================================================
+  // 4. DÉPLACEMENT FAÇON GOOGLE MAPS STREET VIEW (FLÈCHES DEVANT LE JOUEUR)
+  // =====================================================================
+  const interactiveObjects = []; // Stands, vendeurs, objets, bonshommes de neige (ne déplacent JAMAIS le joueur)
+  const movementNodes = [];      // Flèches directionnelles au sol devant le personnage
+  const streetArrows = [];
+  const positionHistory = [];
+  const backStepBtn = document.getElementById('backStepBtn');
+  backStepBtn.disabled = true;
+
+  // Empêche de traverser les chalets, le grand sapin, le carrousel ou la grande roue
+  function isBlockedPosition(x, z) {
+    if (x < -13.2 || x > 13.2 || z < -19.2 || z > 21.5) return true;
+    const obstacles = [
+      { x: -6.8, z: 13.5, rx: 3.1, rz: 3.1 },  // Chalet Gaufres
+      { x: 6.8, z: 12.5, rx: 3.1, rz: 3.1 },   // Chalet Vin Chaud
+      { x: -6.8, z: 6.0, rx: 3.1, rz: 3.1 },   // Chalet Pain d'épices
+      { x: 6.8, z: 5.0, rx: 3.1, rz: 3.1 },    // Chalet Marrons
+      { x: -14.2, z: -9.5, rx: 3.3, rz: 3.1 }, // Chalet Chocolatier
+      { x: 14.2, z: -9.5, rx: 3.3, rz: 3.1 },  // Chalet M+T
+      { x: 0, z: -21.5, rx: 3.2, rz: 3.2 },    // Chalet Souvenirs
+      { x: 0, z: -10.5, rx: 2.3, rz: 2.3 },    // Tronc/Base Grand Sapin
+      { x: 10.5, z: -17.5, rx: 3.7, rz: 3.7 }  // Carrousel
+    ];
+    return obstacles.some((o) => Math.abs(x - o.x) < o.rx && Math.abs(z - o.z) < o.rz);
+  }
+
+  function createGoogleMapsChevronTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+
+    // Halo circulaire translucide style Street View
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.beginPath();
+    ctx.arc(128, 128, 108, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    // Chevron blanc épais avec ombre portée
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 28;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(64, 154);
+    ctx.lineTo(128, 86);
+    ctx.lineTo(192, 154);
+    ctx.stroke();
+    ctx.restore();
+
+    return new THREE.CanvasTexture(c);
+  }
+
+  const gmapsArrowTex = createGoogleMapsChevronTexture();
+
+  // 3 flèches dynamiques projetées au sol plus loin devant le joueur pour être bien visibles à hauteur d'yeux
+  const ARROW_OFFSETS = [
+    { angleOffset: -0.52, dist: 5.4, label: 'Avancer en diagonale gauche' },
+    { angleOffset: 0, dist: 5.8, label: 'Avancer tout droit' },
+    { angleOffset: 0.52, dist: 5.4, label: 'Avancer en diagonale droite' }
+  ];
+
+  ARROW_OFFSETS.forEach((cfg) => {
+    const group = new THREE.Group();
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 1.45),
+      new THREE.MeshBasicMaterial({
+        map: gmapsArrowTex,
+        transparent: true,
+        opacity: 0.94,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    );
+    plane.rotation.x = -Math.PI / 2;
+
+    const hitDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.95, 20),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitDisc.rotation.x = -Math.PI / 2;
+    hitDisc.position.y = 0.02;
+
+    group.add(plane, hitDisc);
+    scene.add(group);
+
+    const arrowObj = {
+      group,
+      plane,
+      hitDisc,
+      angleOffset: cfg.angleOffset,
+      dist: cfg.dist,
+      destX: 0,
+      destZ: 0,
+      active: true
+    };
+
+    hitDisc.userData.onMove = () => {
+      if (!arrowObj.active) return;
+      moveToPosition(arrowObj.destX, arrowObj.destZ, cfg.label, true);
+    };
+
+    movementNodes.push(hitDisc);
+    streetArrows.push(arrowObj);
+  });
+
+  function updateStreetViewArrows(t) {
+    streetArrows.forEach((arr, idx) => {
+      const worldAngle = yaw - arr.angleOffset;
+      const dirX = -Math.sin(worldAngle);
+      const dirZ = -Math.cos(worldAngle);
+
+      const ax = targetCamPos.x + dirX * arr.dist;
+      const az = targetCamPos.z + dirZ * arr.dist;
+      const destX = targetCamPos.x + dirX * (arr.dist - 0.6);
+      const destZ = targetCamPos.z + dirZ * (arr.dist - 0.6);
+
+      if (isBlockedPosition(destX, destZ)) {
+        arr.active = false;
+        arr.group.visible = false;
+        return;
+      }
+
+      arr.active = true;
+      arr.group.visible = true;
+      arr.destX = destX;
+      arr.destZ = destZ;
+
+      const gy = getTerrainHeight(ax, az);
+      arr.group.position.set(ax, gy + 0.07, az);
+      arr.group.rotation.y = worldAngle;
+
+      const pulse = 1 + Math.sin(t * 4.2 + idx * 0.8) * 0.07;
+      arr.plane.scale.set(pulse, pulse, 1);
+    });
+  }
+
+  function moveToPosition(x, z, label = null, recordHistory = true) {
+    const clampedX = THREE.MathUtils.clamp(x, -14.5, 14.5);
+    const clampedZ = THREE.MathUtils.clamp(z, -20.5, 22.0);
+    if (recordHistory && Math.hypot(clampedX - targetCamPos.x, clampedZ - targetCamPos.z) > 0.5) {
+      positionHistory.push({ x: targetCamPos.x, z: targetCamPos.z });
+      if (positionHistory.length > 30) positionHistory.shift();
+      backStepBtn.disabled = false;
+    }
+    const gy = getTerrainHeight(clampedX, clampedZ);
+    targetCamPos.set(clampedX, gy + EYE_HEIGHT, clampedZ);
+    playChime(480, 0.14, 'sine');
+    if (label) {
+      statusMsg.textContent = `« 📍 ${label} »`;
+    }
+  }
+
+  backStepBtn.addEventListener('click', () => {
+    if (positionHistory.length > 0) {
+      const prev = positionHistory.pop();
+      moveToPosition(prev.x, prev.z, 'Retour à la position précédente', false);
+      if (positionHistory.length === 0) backStepBtn.disabled = true;
+    } else {
+      const backX = targetCamPos.x + Math.sin(yaw) * 4.2;
+      const backZ = targetCamPos.z + Math.cos(yaw) * 4.2;
+      moveToPosition(backX, backZ, 'Pas en arrière', false);
+    }
+  });
+
+  // =====================================================================
+  // 5. TEXTURES RÉALISTES (RONDINS DE BOIS, TEXTILES, ENSEIGNES)
+  // =====================================================================
+  function createRealisticLogWoodTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#4a2511';
+    ctx.fillRect(0, 0, 512, 512);
+
+    const logHeight = 42;
+    for (let y = 0; y < 512; y += logHeight) {
+      const grad = ctx.createLinearGradient(0, y, 0, y + logHeight);
+      grad.addColorStop(0, '#2b1307');
+      grad.addColorStop(0.25, '#6b381a');
+      grad.addColorStop(0.55, '#7c4220');
+      grad.addColorStop(0.85, '#4e2711');
+      grad.addColorStop(1, '#1f0d04');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y, 512, logHeight);
+
+      ctx.strokeStyle = 'rgba(30, 12, 4, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let v = 0; v < 5; v++) {
+        ctx.beginPath();
+        const vy = y + 8 + v * 6;
+        ctx.moveTo(0, vy);
+        ctx.bezierCurveTo(170, vy + 3, 340, vy - 3, 512, vy);
+        ctx.stroke();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+  const logWoodTex = createRealisticLogWoodTexture();
+
+  function createSignMesh(text, bg = '#2d130c', fg = '#fde68a', w = 3.5, h = 0.7) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, 496, 112);
+    ctx.fillStyle = fg;
+    ctx.font = 'italic bold 38px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c);
+    return new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, 0.14),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
+    );
+  }
+
+  function buildWelcomeArch() {
+    const arch = new THREE.Group();
+    arch.position.set(0, 0, 17.2);
+    const postMat = new THREE.MeshStandardMaterial({ map: logWoodTex, roughness: 0.82 });
+    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.6, 12), postMat);
+    postL.position.set(-3.4, 2.3, 0);
+    const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.6, 12), postMat);
+    postR.position.set(3.4, 2.3, 0);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.45, 0.45), postMat);
+    beam.position.set(0, 4.5, 0);
+
+    const banner = createSignMesh('✦ Village de Noël · M + T ✦', '#7f1d1d', '#fde68a', 5.4, 0.85);
+    banner.position.set(0, 4.5, 0.25);
+
+    arch.add(postL, postR, beam, banner);
+    for (let x = -3.2; x <= 3.2; x += 0.64) {
+      const b = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 2.2 })
+      );
+      b.position.set(x, 4.15, 0.25);
+      arch.add(b);
+    }
+    scene.add(arch);
+  }
+  buildWelcomeArch();
+
+  // =====================================================================
+  // 6. PERSONNAGES RÉALISTES (MARCHANDS À L'INTÉRIEUR DES CABANES CREUSES)
+  // =====================================================================
+  function buildRealisticPerson({
+    coatColor = 0x7f1d1d,
+    pantsColor = 0x1e293b,
+    hatColor = 0xbe123c,
+    scarfColor = 0xfde68a,
+    skinColor = 0xffdec2,
+    hasApron = false
+  }) {
+    const person = new THREE.Group();
+
+    const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.72 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
+
+    // Jambes articulées
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(-0.11, 0.72, 0);
+    const lThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.66, 10), pantsMat);
+    lThigh.position.y = -0.33;
+    const lBoot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.14, 0.26),
+      new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.6 })
+    );
+    lBoot.position.set(0, -0.65, 0.04);
+    leftLeg.add(lThigh, lBoot);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.11, 0.72, 0);
+    const rThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.66, 10), pantsMat);
+    rThigh.position.y = -0.33;
+    const rBoot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.14, 0.26),
+      new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.6 })
+    );
+    rBoot.position.set(0, -0.65, 0.04);
+    rightLeg.add(rThigh, rBoot);
+    person.add(leftLeg, rightLeg);
+
+    // Manteau / Buste
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.27, 0.74, 14), coatMat);
+    torso.position.y = 1.06;
+    torso.castShadow = true;
+    person.add(torso);
+
+    [0.95, 1.12, 1.28].forEach((by) => {
+      const btn = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.6 })
+      );
+      btn.position.set(0, by, 0.23);
+      person.add(btn);
+    });
+
+    if (hasApron) {
+      const apron = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.62, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+      );
+      apron.position.set(0, 0.96, 0.22);
+      person.add(apron);
+    }
+
+    // Écharpe
+    const scarfRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.19, 0.055, 8, 18),
+      new THREE.MeshStandardMaterial({ color: scarfColor, roughness: 0.85 })
+    );
+    scarfRing.rotation.x = Math.PI / 2;
+    scarfRing.position.y = 1.43;
+    const scarfTail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.34, 0.04),
+      new THREE.MeshStandardMaterial({ color: scarfColor, roughness: 0.85 })
+    );
+    scarfTail.position.set(0.11, 1.24, 0.2);
+    scarfTail.rotation.z = -0.12;
+    person.add(scarfRing, scarfTail);
+
+    // Tête détaillée
+    const headGroup = new THREE.Group();
+    headGroup.position.y = 1.62;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), skinMat);
+    headGroup.add(head);
+
+    [-0.065, 0.065].forEach((ex) => {
+      const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.02, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a })
+      );
+      eye.position.set(ex, 0.02, 0.165);
+      headGroup.add(eye);
+    });
+
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), skinMat);
+    nose.position.set(0, -0.01, 0.185);
+    headGroup.add(nose);
+
+    const hatBrim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.175, 0.045, 8, 18),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+    );
+    hatBrim.rotation.x = Math.PI / 2;
+    hatBrim.position.y = 0.11;
+
+    const hatCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.18, 0.36, 14),
+      new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.75 })
+    );
+    hatCone.position.set(0, 0.28, -0.03);
+    hatCone.rotation.x = -0.22;
+
+    const pompom = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xffffff })
+    );
+    pompom.position.set(0, 0.45, -0.1);
+    headGroup.add(hatBrim, hatCone, pompom);
+    person.add(headGroup);
+
+    // Bras articulés
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.26, 1.36, 0);
+    const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.54, 10), coatMat);
+    lArmMesh.position.y = -0.24;
+    const lMitten = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 10, 10),
+      new THREE.MeshStandardMaterial({ color: scarfColor })
+    );
+    lMitten.position.y = -0.52;
+    leftArm.add(lArmMesh, lMitten);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.26, 1.36, 0);
+    const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.54, 10), coatMat);
+    rArmMesh.position.y = -0.24;
+    const rMitten = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 10, 10),
+      new THREE.MeshStandardMaterial({ color: scarfColor })
+    );
+    rMitten.position.y = -0.52;
+    rightArm.add(rArmMesh, rMitten);
+
+    person.add(leftArm, rightArm);
+    return { person, leftLeg, rightLeg, leftArm, rightArm, headGroup };
+  }
+
+  // Dialogue UI des vendeurs
+  const vendorDialog = document.getElementById('vendorDialog');
+  const vendorNameEl = document.getElementById('vendorName');
+  const vendorTextEl = document.getElementById('vendorText');
+  document.getElementById('closeVendorBtn').addEventListener('click', () => {
+    vendorDialog.classList.remove('active');
+  });
+
+  function openVendorDialog(name, message) {
+    playChime(540, 0.2, 'triangle');
+    vendorNameEl.textContent = name;
+    vendorTextEl.textContent = message;
+    vendorDialog.classList.add('active');
+  }
+
+  const vendorsList = [];
+
+  function attachVendorInsideHollowCabin(parentGroup, { name, hatColor, coatColor, getSpeech }) {
+    const rig = buildRealisticPerson({
+      coatColor,
+      hatColor,
+      scarfColor: 0xfde68a,
+      hasApron: true
+    });
+    // Placé à l'intérieur du creux de la cabane (z = 1.05), bien en arrière du comptoir (z = 2.15)
+    rig.person.position.set(0, 0.05, 1.05);
+
+    // Petite bulle 💬 au-dessus du vendeur : invisible tant qu'on ne le regarde pas !
+    const bubbleCanvas = document.createElement('canvas');
+    bubbleCanvas.width = 128;
+    bubbleCanvas.height = 128;
+    const bctx = bubbleCanvas.getContext('2d');
+    bctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+    bctx.beginPath();
+    bctx.arc(64, 64, 52, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.strokeStyle = '#fde68a';
+    bctx.lineWidth = 7;
+    bctx.stroke();
+    bctx.font = '56px sans-serif';
+    bctx.textAlign = 'center';
+    bctx.textBaseline = 'middle';
+    bctx.fillText('💬', 64, 68);
+
+    const bubbleMat = new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(bubbleCanvas),
+      transparent: true,
+      opacity: 0
+    });
+    const bubbleSprite = new THREE.Sprite(bubbleMat);
+    bubbleSprite.position.set(0, 2.28, 0);
+    bubbleSprite.scale.set(0.42, 0.42, 1);
+    rig.person.add(bubbleSprite);
+
+    const hitBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 2.1, 1.0),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBox.position.y = 1.05;
+    rig.person.add(hitBox);
+
+    parentGroup.add(rig.person);
+
+    const onTalk = () => openVendorDialog(name, getSpeech());
+    hitBox.userData.onInteract = onTalk;
+    bubbleSprite.userData.onInteract = onTalk;
+
+    interactiveObjects.push(hitBox, bubbleSprite);
+    vendorsList.push({ rig, bubbleSprite, bubbleMat, targetOpacity: 0 });
+  }
+
+  // =====================================================================
+  // 7. CABANES CREUSES (VRAI INTÉRIEUR EN RONDINS) + MARCHANDISES RÉALISTES
+  // =====================================================================
+  function buildHollowRealisticStall({ x, z, rotY, title, awningCol, bulbCol, theme, vendor }) {
+    const group = new THREE.Group();
+    const gy = getTerrainHeight(x, z);
+    group.position.set(x, gy, z);
+    group.rotation.y = rotY;
+
+    const logMat = new THREE.MeshStandardMaterial({ map: logWoodTex, roughness: 0.78 });
+    const innerWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b1c0e, roughness: 0.85 });
+
+    // --- CABANE CREUSE : 4 MURS DISTINCTS + PLANCHER + PLAFOND ---
+    // 1. Plancher intérieur en bois
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 3.8), innerWoodMat);
+    floor.position.set(0, 0.07, 0);
+    floor.receiveShadow = true;
+
+    // 2. Mur du fond (z = -1.78)
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.95, 0.24), logMat);
+    backWall.position.set(0, 1.48, -1.78);
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+
+    // 3. Mur gauche (x = -2.28)
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.95, 3.8), logMat);
+    leftWall.position.set(-2.28, 1.48, 0);
+    leftWall.castShadow = true;
+
+    // 4. Mur droit (x = +2.28)
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.95, 3.8), logMat);
+    rightWall.position.set(2.28, 1.48, 0);
+    rightWall.castShadow = true;
+
+    // 5. Façade avant avec grande ouverture (muret bas + montants latéraux + linteau haut)
+    const frontLower = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.94, 0.24), logMat);
+    frontLower.position.set(0, 0.47, 1.78);
+    const frontPillarL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.05, 0.24), logMat);
+    frontPillarL.position.set(-2.12, 1.92, 1.78);
+    const frontPillarR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.05, 0.24), logMat);
+    frontPillarR.position.set(2.12, 1.92, 1.78);
+    const frontHeader = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.42, 0.24), logMat);
+    frontHeader.position.set(0, 2.74, 1.78);
+
+    group.add(floor, backWall, leftWall, rightWall, frontLower, frontPillarL, frontPillarR, frontHeader);
+
+    // Étagères intérieures sur le mur du fond avec bocaux, tonneaux et caisses
+    [1.35, 2.05].forEach((sy) => {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.08, 0.36), logMat);
+      shelf.position.set(0, sy, -1.48);
+      group.add(shelf);
+      for (let bx = -1.4; bx <= 1.4; bx += 0.7) {
+        const jar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.13, 0.13, 0.32, 12),
+          new THREE.MeshStandardMaterial({
+            color: [0xf59e0b, 0xef4444, 0x10b981, 0x3b82f6, 0xfde68a][Math.abs(Math.round(bx * 2)) % 5],
+            roughness: 0.3
+          })
+        );
+        jar.position.set(bx, sy + 0.2, -1.48);
+        group.add(jar);
+      }
+    });
+
+    // Cheminée en pierre
+    const chimney = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 1.4, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 })
+    );
+    chimney.position.set(1.5, 4.3, -0.6);
+    group.add(chimney);
+
+    // Toit double pente enneigé
+    const roofGroup = new THREE.Group();
+    roofGroup.position.y = 3.48;
+
+    const slopeL = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.2, 4.5),
+      new THREE.MeshStandardMaterial({ color: 0x29150c, roughness: 0.88 })
+    );
+    slopeL.position.set(-1.32, 0.44, 0);
+    slopeL.rotation.z = 0.56;
+
+    const snowL = new THREE.Mesh(
+      new THREE.BoxGeometry(3.46, 0.25, 4.56),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 })
+    );
+    snowL.position.set(-1.32, 0.62, 0);
+    snowL.rotation.z = 0.56;
+
+    const slopeR = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.2, 4.5),
+      new THREE.MeshStandardMaterial({ color: 0x29150c, roughness: 0.88 })
+    );
+    slopeR.position.set(1.32, 0.44, 0);
+    slopeR.rotation.z = -0.56;
+
+    const snowR = new THREE.Mesh(
+      new THREE.BoxGeometry(3.46, 0.25, 4.56),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 })
+    );
+    snowR.position.set(1.32, 0.62, 0);
+    snowR.rotation.z = -0.56;
+
+    const gableGeo = new THREE.ConeGeometry(2.4, 1.42, 4);
+    gableGeo.rotateY(Math.PI / 4);
+    const gable = new THREE.Mesh(gableGeo, logMat);
+    gable.scale.set(1.42, 1, 1.06);
+    gable.position.y = 0.12;
+
+    roofGroup.add(slopeL, snowL, slopeR, snowR, gable);
+    group.add(roofGroup);
+
+    // Couronne de Noël
+    const wreath = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.09, 10, 22),
+      new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.82 })
+    );
+    wreath.position.set(0, 3.68, 1.98);
+    const wreathBow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xe11d48 })
+    );
+    wreathBow.position.set(0, 3.34, 2.02);
+    group.add(wreath, wreathBow);
+
+    // Comptoir d'étalage devant la cabane (z = 2.15)
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.94, 1.08), logMat);
+    counter.position.set(0, 0.47, 2.15);
+    counter.castShadow = true;
+    counter.receiveShadow = true;
+    group.add(counter);
+
+    const cloth = new THREE.Mesh(
+      new THREE.BoxGeometry(4.32, 0.16, 1.14),
+      new THREE.MeshStandardMaterial({ color: awningCol, roughness: 0.7 })
+    );
+    cloth.position.set(0, 0.94, 2.15);
+    group.add(cloth);
+
+    // Auvent et enseigne
+    const awning = new THREE.Mesh(
+      new THREE.BoxGeometry(4.48, 0.14, 1.48),
+      new THREE.MeshStandardMaterial({ color: awningCol, roughness: 0.65 })
+    );
+    awning.position.set(0, 2.46, 2.38);
+    awning.rotation.x = 0.24;
+    group.add(awning);
+
+    const sign = createSignMesh(title, '#261009', '#fde68a', 3.5, 0.68);
+    sign.position.set(0, 3.08, 1.98);
+    group.add(sign);
+
+    for (let i = -3; i <= 3; i++) {
+      const b = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 8),
+        new THREE.MeshStandardMaterial({ color: bulbCol, emissive: bulbCol, emissiveIntensity: 1.9 })
+      );
+      b.position.set(i * 0.62, 2.7 - Math.cos(i * 0.45) * 0.1, 2.08);
+      group.add(b);
+    }
+
+    // ===================================================================
+    // MARCHANDISES ULTRA-DÉTAILLÉES SUR LE COMPTOIR
+    // ===================================================================
+    const displayGroup = new THREE.Group();
+    displayGroup.position.set(0, 1.02, 2.15);
+
+    if (theme === 'waffles') {
+      // Gaufrier en fonte double plaque + poignée + assiettes avec gaufres gaufrées, chantilly & fraises
+      const ironBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.12, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 })
+      );
+      ironBase.position.set(-1.55, 0.06, -0.05);
+      const ironLid = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.08, 0.38),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.25 })
+      );
+      ironLid.position.set(-1.55, 0.24, -0.18);
+      ironLid.rotation.x = -0.55;
+      displayGroup.add(ironBase, ironLid);
+
+      // Pot de pâte à tartiner & pot de chantilly
+      const jarChoc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.1, 0.22, 14),
+        new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.3 })
+      );
+      jarChoc.position.set(-1.05, 0.11, -0.2);
+      displayGroup.add(jarChoc);
+
+      for (let i = -0.55; i <= 1.25; i += 0.6) {
+        const plate = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.19, 0.03, 18),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 })
+        );
+        plate.position.set(i, 0.015, 0.14);
+        displayGroup.add(plate);
+
+        for (let stack = 0; stack < 3; stack++) {
+          const waffle = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.045, 0.2),
+            new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 })
+          );
+          waffle.position.set(i, 0.055 + stack * 0.05, 0.14);
+          waffle.rotation.y = stack * 0.25;
+          displayGroup.add(waffle);
+        }
+        // Touche de chantilly & fraise sur le dessus
+        const cream = new THREE.Mesh(
+          new THREE.ConeGeometry(0.06, 0.09, 12),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+        );
+        cream.position.set(i, 0.22, 0.14);
+        const berry = new THREE.Mesh(
+          new THREE.SphereGeometry(0.025, 8, 8),
+          new THREE.MeshStandardMaterial({ color: 0xe11d48 })
+        );
+        berry.position.set(i, 0.27, 0.14);
+        displayGroup.add(cream, berry);
+      }
+    } else if (theme === 'mulled_wine') {
+      // Grand chaudron en cuivre martelé sur réchaud + louche en inox + tasses en grès avec tranche d'orange & bâton de cannelle
+      const burner = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.36, 0.14, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
+      );
+      burner.position.set(-1.15, 0.07, -0.05);
+      const cauldron = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 18, 16),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.72, roughness: 0.22 })
+      );
+      cauldron.position.set(-1.15, 0.34, -0.05);
+      const ladle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.015, 0.015, 0.48, 8),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85 })
+      );
+      ladle.position.set(-1.02, 0.56, 0.02);
+      ladle.rotation.z = -0.35;
+      displayGroup.add(burner, cauldron, ladle);
+
+      // Corbeille d'oranges et bâtons de cannelle
+      for (let o = 0; o < 5; o++) {
+        const orange = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 })
+        );
+        orange.position.set(-0.52 + (o % 3) * 0.15, 0.085 + Math.floor(o / 3) * 0.11, -0.15 + (o % 2) * 0.12);
+        displayGroup.add(orange);
+      }
+
+      for (let i = 0.05; i <= 1.55; i += 0.38) {
+        const mug = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.09, 0.22, 16),
+          new THREE.MeshStandardMaterial({ color: i > 0.7 ? 0xb91c1c : 0xd97706, roughness: 0.25 })
+        );
+        mug.position.set(i, 0.11, 0.16);
+        const wineTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.095, 0.095, 0.02, 14),
+          new THREE.MeshStandardMaterial({ color: 0x4c0519, roughness: 0.15 })
+        );
+        wineTop.position.set(i, 0.21, 0.16);
+        const handle = new THREE.Mesh(
+          new THREE.TorusGeometry(0.055, 0.016, 8, 12),
+          new THREE.MeshStandardMaterial({ color: i > 0.7 ? 0xb91c1c : 0xd97706 })
+        );
+        handle.position.set(i + 0.1, 0.11, 0.16);
+        displayGroup.add(mug, wineTop, handle);
+      }
+    } else if (theme === 'gingerbread') {
+      // Maisons en pain d'épices avec toit enneigé + bonhommes pain d'épices + bocaux en verre avec couvercle
+      [-1.05, 0.85].forEach((hx) => {
+        const house = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.4, 0.4),
+          new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 })
+        );
+        house.position.set(hx, 0.2, 0.02);
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(0.38, 0.3, 4),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 })
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(hx, 0.54, 0.02);
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.22, 0.03),
+          new THREE.MeshStandardMaterial({ color: 0xe11d48 })
+        );
+        door.position.set(hx, 0.11, 0.22);
+        displayGroup.add(house, roof, door);
+      });
+
+      [-0.35, 0.18, 1.48].forEach((bx, idx) => {
+        const jar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.15, 0.36, 16),
+          new THREE.MeshStandardMaterial({
+            color: [0xfb7185, 0x38bdf8, 0x34d399][idx],
+            roughness: 0.12,
+            transparent: true,
+            opacity: 0.82
+          })
+        );
+        jar.position.set(bx, 0.18, 0.18);
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.6 })
+        );
+        lid.position.set(bx, 0.38, 0.18);
+        displayGroup.add(jar, lid);
+      });
+    } else if (theme === 'chocolate') {
+      // Coffrets pralinés ouverts avec rangées de chocolats + tablettes + pyramide de truffes
+      for (let i = -1.45; i <= 1.45; i += 0.62) {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.44, 0.09, 0.36),
+          new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.35 })
+        );
+        box.position.set(i, 0.045, 0.12);
+        displayGroup.add(box);
+        for (let px = -0.12; px <= 0.12; px += 0.12) {
+          for (let pz = -0.08; pz <= 0.08; pz += 0.16) {
+            const praline = new THREE.Mesh(
+              new THREE.SphereGeometry(0.042, 10, 10),
+              new THREE.MeshStandardMaterial({
+                color: (px + pz) > 0 ? 0xfde68a : 0x78350f,
+                roughness: 0.25
+              })
+            );
+            praline.position.set(i + px, 0.11, 0.12 + pz);
+            displayGroup.add(praline);
+          }
+        }
+      }
+    } else if (theme === 'love_chalet') {
+      // Lanternes en laiton vitrées + bougies pilier parfumées + cœurs sculptés
+      for (let i = -1.45; i <= 1.45; i += 0.72) {
+        const lantern = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.4, 0.24),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 1.3 })
+        );
+        lantern.position.set(i, 0.2, 0.14);
+        const cap = new THREE.Mesh(
+          new THREE.ConeGeometry(0.2, 0.14, 4),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, metalness: 0.5 })
+        );
+        cap.rotation.y = Math.PI / 4;
+        cap.position.set(i, 0.46, 0.14);
+        displayGroup.add(lantern, cap);
+      }
+    } else if (theme === 'souvenirs') {
+      // Boules à neige en verre avec socle bois et sapin intérieur + petits casse-noisettes
+      for (let i = -0.9; i <= 1.55; i += 0.62) {
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.16, 0.1, 16),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55 })
+        );
+        base.position.set(i, 0.05, 0.15);
+        const miniTree = new THREE.Mesh(
+          new THREE.ConeGeometry(0.07, 0.15, 10),
+          new THREE.MeshStandardMaterial({ color: 0x15803d })
+        );
+        miniTree.position.set(i, 0.17, 0.15);
+        const globe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 18, 18),
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.08, transparent: true, opacity: 0.58 })
+        );
+        globe.position.set(i, 0.22, 0.15);
+        displayGroup.add(base, miniTree, globe);
+      }
+    } else if (theme === 'chestnuts') {
+      // Brasero à marrons grillés avec grille, braises rougeoyantes & cornets en papier kraft
+      const roaster = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.36, 0.38, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65 })
+      );
+      roaster.position.set(-0.75, 0.19, 0.05);
+      const embers = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.37, 0.37, 0.05, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.9 })
+      );
+      embers.position.set(-0.75, 0.39, 0.05);
+      displayGroup.add(roaster, embers);
+
+      for (let c = 0.1; c <= 1.3; c += 0.4) {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.1, 0.26, 12, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xd6b88d, side: THREE.DoubleSide, roughness: 0.9 })
+        );
+        cone.rotation.x = Math.PI + 0.35;
+        cone.position.set(c, 0.12, 0.16);
+        displayGroup.add(cone);
+      }
+    }
+
+    group.add(displayGroup);
+
+    if (vendor) {
+      attachVendorInsideHollowCabin(group, vendor);
+    }
+
+    // Éclairage chaleureux à l'intérieur de la cabane creuse
+    const cabinInteriorLight = new THREE.PointLight(0xffedd5, 5.5, 9);
+    cabinInteriorLight.position.set(0, 2.35, 0.6);
+    group.add(cabinInteriorLight);
+
+    scene.add(group);
+    return group;
+  }
+
+  // =====================================================================
+  // 8. PNJ VISITEURS QUI MARCHENT ET COMMANDENT AUX STANDS
+  // =====================================================================
+  const npcCrowd = [];
+
+  const NPC_CONFIGS = [
+    {
+      mode: 'walk',
+      path: [
+        { x: -1.4, z: 18 },
+        { x: -1.4, z: -7 },
+        { x: -10.5, z: -8.5 },
+        { x: -1.4, z: -11 },
+        { x: 1.4, z: 18 }
+      ],
+      speed: 1.15,
+      coatColor: 0x1d4ed8,
+      hatColor: 0xf59e0b,
+      scarfColor: 0xffffff
+    },
+    {
+      mode: 'walk',
+      path: [
+        { x: 1.5, z: -16 },
+        { x: 1.5, z: -9 },
+        { x: 10.5, z: -8.5 },
+        { x: 1.5, z: -6 },
+        { x: 1.5, z: 16 }
+      ],
+      speed: 1.05,
+      coatColor: 0x9f1239,
+      hatColor: 0xfde68a,
+      scarfColor: 0xfecdd3
+    },
+    {
+      mode: 'walk',
+      path: [
+        { x: -1.6, z: 4 },
+        { x: 1.6, z: 12 },
+        { x: -1.6, z: 15 },
+        { x: 1.6, z: 2 }
+      ],
+      speed: 0.95,
+      coatColor: 0x065f46,
+      hatColor: 0xdc2626,
+      scarfColor: 0xfde68a
+    },
+    {
+      mode: 'order',
+      x: -3.85,
+      z: 12.6,
+      rotY: -Math.PI / 2,
+      coatColor: 0x6d28d9,
+      hatColor: 0xf43f5e,
+      scarfColor: 0xe2e8f0
+    },
+    {
+      mode: 'order',
+      x: 3.85,
+      z: 11.8,
+      rotY: Math.PI / 2,
+      coatColor: 0xb45309,
+      hatColor: 0x15803d,
+      scarfColor: 0xfef08a
+    },
+    {
+      mode: 'order',
+      x: -3.85,
+      z: 6.8,
+      rotY: -Math.PI / 2,
+      coatColor: 0x0f766e,
+      hatColor: 0xfbbf24,
+      scarfColor: 0xffffff
+    },
+    {
+      mode: 'order',
+      x: 11.2,
+      z: -8.4,
+      rotY: Math.PI / 2,
+      coatColor: 0xbe185d,
+      hatColor: 0xfde68a,
+      scarfColor: 0xffe4e6
+    },
+    {
+      mode: 'order',
+      x: 1.1,
+      z: -18.5,
+      rotY: Math.PI,
+      coatColor: 0x1e40af,
+      hatColor: 0xe11d48,
+      scarfColor: 0xfde68a
+    }
+  ];
+
+  NPC_CONFIGS.forEach((cfg, idx) => {
+    const rig = buildRealisticPerson({
+      coatColor: cfg.coatColor,
+      hatColor: cfg.hatColor,
+      scarfColor: cfg.scarfColor
+    });
+
+    if (cfg.mode === 'walk') {
+      const start = cfg.path[0];
+      rig.person.position.set(start.x, getTerrainHeight(start.x, start.z), start.z);
+      scene.add(rig.person);
+      npcCrowd.push({
+        mode: 'walk',
+        rig,
+        path: cfg.path,
+        targetIdx: 1,
+        speed: cfg.speed,
+        phase: idx * 1.4
+      });
+    } else {
+      rig.person.position.set(cfg.x, getTerrainHeight(cfg.x, cfg.z), cfg.z);
+      rig.person.rotation.y = cfg.rotY;
+      scene.add(rig.person);
+      npcCrowd.push({
+        mode: 'order',
+        rig,
+        phase: idx * 1.7
+      });
+    }
+  });
+
+  // =====================================================================
+  // 9. MISSIONS, INDICES & VENDEURS À L'INTÉRIEUR DES CABANES
+  // =====================================================================
+  const MISSIONS = [
+    {
+      id: 0,
+      title: "La Gaufre Dorée",
+      icon: "🧇",
+      clue: "Indice : Cachée parmi les assiettes sur le comptoir du chalet « Gaufres & Cacao » à l'entrée.",
+      collected: false
+    },
+    {
+      id: 1,
+      title: "Le Sucre d'Orge",
+      icon: "🍭",
+      clue: "Indice : Glissé entre les bocaux et maisons sucrées du chalet bleu « Pain d'Épices ».",
+      collected: false
+    },
+    {
+      id: 2,
+      title: "La Tasse de Chocolat Chaud",
+      icon: "☕",
+      clue: "Indice : Cachée derrière les boîtes de pralinés du « Chocolatier Alpin » sur la placette ouest.",
+      collected: false
+    },
+    {
+      id: 3,
+      title: "L'Étoile M + T · 224",
+      icon: "⭐",
+      clue: "Indice : Posée entre les lanternes dorées du chalet « M + T · 224 ♥ » sur la placette est.",
+      collected: false
+    },
+    {
+      id: 4,
+      title: "La Boule à Neige Magique",
+      icon: "🔮",
+      clue: "Indice : Dissimulée parmi les souvenirs tout au fond de la place devant le carrousel.",
+      collected: false
+    }
+  ];
+
+  buildHollowRealisticStall({
+    x: -6.8,
+    z: 13.5,
+    rotY: Math.PI / 2,
+    title: 'Gaufres & Cacao',
+    awningCol: 0xbe123c,
+    bulbCol: 0xfbbf24,
+    theme: 'waffles',
+    vendor: {
+      name: '👨‍🍳 Chef Henri (Gaufres & Cacao)',
+      hatColor: 0xbe123c,
+      coatColor: 0x7f1d1d,
+      getSpeech: () =>
+        MISSIONS[0].collected
+          ? "« Tu as déjà récupéré la Gaufre Dorée sur mon comptoir ! Va discuter avec Clara au chalet bleu du Pain d'Épices juste après. »"
+          : "« Bonjour ! Regarde bien tout à droite de mon étal, à côté des assiettes de gaufres : la Gaufre Dorée scintille doucement ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: 6.8,
+    z: 12.5,
+    rotY: -Math.PI / 2,
+    title: 'Vin Chaud Épicé',
+    awningCol: 0x15803d,
+    bulbCol: 0xfb7185,
+    theme: 'mulled_wine',
+    vendor: {
+      name: '🧣 Marcel (Vin Chaud & Cannelle)',
+      hatColor: 0x15803d,
+      coatColor: 0x14532d,
+      getSpeech: () =>
+        "« Bienvenue au marché ! J'ai vu la lutine du chalet M + T · 224 tout à l'est cacher une étoile dorée entre ses lanternes allumées ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: -6.8,
+    z: 6.0,
+    rotY: Math.PI / 2,
+    title: "Pain d'Épices",
+    awningCol: 0x0369a1,
+    bulbCol: 0x38bdf8,
+    theme: 'gingerbread',
+    vendor: {
+      name: "👩‍🍳 Clara (Maison du Pain d'Épices)",
+      hatColor: 0x0369a1,
+      coatColor: 0x0c4a6e,
+      getSpeech: () =>
+        MISSIONS[1].collected
+          ? "« Super pour le Sucre d'Orge ! Continue vers la grande place du sapin et tourne à gauche vers le Chocolatier Alpin. »"
+          : "« Coucou ! Mon Sucre d'Orge magique est posé juste devant ma petite maison en pain d'épices sur la gauche de mon comptoir ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: 6.8,
+    z: 5.0,
+    rotY: -Math.PI / 2,
+    title: 'Marrons Grillés',
+    awningCol: 0xb45309,
+    bulbCol: 0xf97316,
+    theme: 'chestnuts',
+    vendor: {
+      name: '🔥 Léon (Marrons & Crêpes)',
+      hatColor: 0xb45309,
+      coatColor: 0x78350f,
+      getSpeech: () =>
+        "« Un cornet de marrons chauds ? Pense aussi à aller tout au fond derrière le grand sapin : Mamie Jeanne cache une boule à neige magique sur son étal ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: -14.2,
+    z: -9.5,
+    rotY: Math.PI / 2,
+    title: 'Chocolatier Alpin',
+    awningCol: 0x7c2d12,
+    bulbCol: 0xfde68a,
+    theme: 'chocolate',
+    vendor: {
+      name: '🍫 Maître Gustav (Chocolatier)',
+      hatColor: 0x7c2d12,
+      coatColor: 0x451a03,
+      getSpeech: () =>
+        MISSIONS[2].collected
+          ? "« Tu as trouvé la Tasse de Chocolat Chaud ! Va explorer la placette est et le fond du village maintenant. »"
+          : "« Chut... J'ai glissé la Tasse de Chocolat Chaud juste entre mes coffrets de pralinés sur le devant du stand ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: 14.2,
+    z: -9.5,
+    rotY: -Math.PI / 2,
+    title: 'M + T · 224 ♥',
+    awningCol: 0x9f1239,
+    bulbCol: 0xfde68a,
+    theme: 'love_chalet',
+    vendor: {
+      name: '✨ Lutine Étoile (Chalet M + T · 224)',
+      hatColor: 0xbe123c,
+      coatColor: 0x881337,
+      getSpeech: () =>
+        MISSIONS[3].collected
+          ? "« L'Étoile M + T · 224 brille déjà dans ton inventaire ! Dès que tu as les 5 objets, touche le grand cadeau rouge au pied du sapin ! »"
+          : "« Ce chalet a été décoré spécialement pour vous deux ! Regarde attentivement entre les lanternes sur mon comptoir, l'Étoile M + T · 224 s'y cache ! »"
+    }
+  });
+
+  buildHollowRealisticStall({
+    x: 0,
+    z: -21.5,
+    rotY: 0,
+    title: 'Souvenirs de Noël',
+    awningCol: 0x166534,
+    bulbCol: 0x34d399,
+    theme: 'souvenirs',
+    vendor: {
+      name: '🎁 Mamie Jeanne (Souvenirs)',
+      hatColor: 0x166534,
+      coatColor: 0x14532d,
+      getSpeech: () =>
+        MISSIONS[4].collected
+          ? "« Tu as trouvé ma Boule à Neige ! Retourne vite au pied du grand sapin central pour ouvrir ta surprise ! »"
+          : "« Regarde bien ma collection sur le comptoir : l'une des boules à neige brille d'une lueur bleutée tout à gauche de l'étal ! »"
+    }
+  });
+
+  // =====================================================================
+  // 10. OBJETS RÉALISTES SUBTILEMENT POSÉS DANS LES DEVANTURES DES STANDS
+  // =====================================================================
+  const SUBTLE_ITEMS_DATA = [
+    { id: 0, x: -4.65, y: 1.09, z: 15.1, shape: 'waffle' },
+    { id: 1, x: -4.65, y: 1.16, z: 4.55, shape: 'candy' },
+    { id: 2, x: -12.05, y: 1.15, z: -8.6, shape: 'mug' },
+    { id: 3, x: 12.05, y: 1.18, z: -10.2, shape: 'star' },
+    { id: 4, x: -1.5, y: 1.24, z: -19.35, shape: 'globe' }
+  ];
+
+  const collectibleMeshes = [];
+
+  function buildRealisticCollectible(shape) {
+    const g = new THREE.Group();
+    if (shape === 'waffle') {
+      const plate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.14, 0.025, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
+      );
+      const waffle = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.055, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.45 })
+      );
+      waffle.position.y = 0.04;
+      const cream = new THREE.Mesh(
+        new THREE.ConeGeometry(0.05, 0.07, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffffff })
+      );
+      cream.position.y = 0.09;
+      g.add(plate, waffle, cream);
+    } else if (shape === 'candy') {
+      const cane = new THREE.Mesh(
+        new THREE.TorusGeometry(0.11, 0.032, 10, 20, Math.PI * 1.2),
+        new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.5 })
+      );
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.032, 0.22, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfb7185, emissiveIntensity: 0.35 })
+      );
+      stem.position.set(0.11, -0.1, 0);
+      g.add(cane, stem);
+    } else if (shape === 'mug') {
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.095, 0.22, 16),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xb45309, emissiveIntensity: 0.45, roughness: 0.25 })
+      );
+      const cocoa = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.105, 0.105, 0.02, 16),
+        new THREE.MeshStandardMaterial({ color: 0x3b1d14 })
+      );
+      cocoa.position.y = 0.1;
+      const handle = new THREE.Mesh(
+        new THREE.TorusGeometry(0.06, 0.018, 8, 14),
+        new THREE.MeshStandardMaterial({ color: 0xd97706 })
+      );
+      handle.position.set(0.11, 0, 0);
+      g.add(cup, cocoa, handle);
+    } else if (shape === 'star') {
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.17, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xfbbf24, emissiveIntensity: 0.75, metalness: 0.5 })
+      );
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.02, 8, 20),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.6 })
+      );
+      g.add(star, ring);
+    } else {
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.13, 0.15, 0.09, 16),
+        new THREE.MeshStandardMaterial({ color: 0x451a03 })
+      );
+      base.position.y = -0.12;
+      const innerTree = new THREE.Mesh(
+        new THREE.ConeGeometry(0.07, 0.14, 10),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a })
+      );
+      innerTree.position.y = -0.02;
+      const glass = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 18, 18),
+        new THREE.MeshStandardMaterial({
+          color: 0x7dd3fc,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.55,
+          roughness: 0.1,
+          transparent: true,
+          opacity: 0.65
+        })
+      );
+      g.add(base, innerTree, glass);
+    }
+    return g;
+  }
+
+  SUBTLE_ITEMS_DATA.forEach((item) => {
+    const holder = new THREE.Group();
+    const gy = getTerrainHeight(item.x, item.z);
+    holder.position.set(item.x, gy + item.y, item.z);
+
+    const mesh = buildRealisticCollectible(item.shape);
+
+    const sparkle = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.045, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    sparkle.position.set(0.11, 0.15, 0.11);
+
+    const hitSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.65, 10, 10),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+
+    holder.add(mesh, sparkle, hitSphere);
+    scene.add(holder);
+
+    hitSphere.userData.onInteract = () => collectMissionItem(item.id);
+    interactiveObjects.push(hitSphere);
+    collectibleMeshes.push({ id: item.id, holder, mesh, sparkle });
+  });
+
+  // =====================================================================
+  // 11. ATTRACTIONS AVEC INTERRUPTEURS DYNAMIQUES STYLE iPHONE (ON / OFF)
+  // =====================================================================
+  [15, 9, 3, -3].forEach((gz) => {
+    const wire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.03, 13.6, 6),
+      new THREE.MeshBasicMaterial({ color: 0x1e293b })
+    );
+    wire.rotation.z = Math.PI / 2;
+    wire.position.set(0, 4.7, gz);
+    scene.add(wire);
+
+    for (let bx = -5.5; bx <= 5.5; bx += 1.1) {
+      const sag = Math.cos((bx / 6) * (Math.PI / 2)) * 0.45;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 2.0 })
+      );
+      bulb.position.set(bx, 4.7 - sag, gz);
+      scene.add(bulb);
+    }
+  });
+
+  // --- ATTRACTION 1 : GRAND SAPIN CENTRAL ---
+  const treeGroup = new THREE.Group();
+  treeGroup.position.set(0, getTerrainHeight(0, -10.5), -10.5);
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.72, 2.6, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b1d14, roughness: 0.9 })
+  );
+  trunk.position.y = 1.2;
+  treeGroup.add(trunk);
+
+  [
+    { r: 3.4, h: 3.1, y: 3.1, col: 0x14532d },
+    { r: 2.7, h: 2.8, y: 4.8, col: 0x166534 },
+    { r: 2.0, h: 2.4, y: 6.4, col: 0x15803d },
+    { r: 1.3, h: 2.0, y: 7.8, col: 0x166534 },
+    { r: 0.65, h: 1.4, y: 9.0, col: 0x15803d }
+  ].forEach((lv) => {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(lv.r, lv.h, 16),
+      new THREE.MeshStandardMaterial({ color: lv.col, roughness: 0.85 })
+    );
+    cone.position.y = lv.y;
+    cone.castShadow = true;
+    treeGroup.add(cone);
+  });
+
+  const treeBulbMats = [];
+  const starTopMat = new THREE.MeshStandardMaterial({
+    color: 0xfde68a,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 2.2
+  });
+  treeBulbMats.push(starTopMat);
+
+  const starTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), starTopMat);
+  starTop.position.y = 10.1;
+  treeGroup.add(starTop);
+
+  const bulbCols = [0xfde68a, 0xfb7185, 0x34d399, 0x38bdf8];
+  for (let i = 0; i < 36; i++) {
+    const frac = i / 36;
+    const angle = frac * Math.PI * 6;
+    const rad = 3.2 * (1 - frac * 0.82);
+    const col = bulbCols[i % bulbCols.length];
+    const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 2.0 });
+    treeBulbMats.push(mat);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), mat);
+    bulb.position.set(Math.cos(angle) * rad, 2.1 + frac * 7.1, Math.sin(angle) * rad);
+    treeGroup.add(bulb);
+  }
+  const treeLight = new THREE.PointLight(0xfde68a, 24, 34);
+  treeLight.position.set(0, 5.8, 0);
+  const treeBaseLight = new THREE.PointLight(0xfef08a, 14, 24);
+  treeBaseLight.position.set(0, 2.2, 2.8);
+  treeGroup.add(treeLight, treeBaseLight);
+  scene.add(treeGroup);
+
+  // --- ATTRACTION 2 : CARROUSEL ILLUMINÉ AVEC ANIMAUX SCULPTÉS ---
+  function buildCarouselAnimal(index) {
+    const animal = new THREE.Group();
+    const isReindeer = index % 2 === 1;
+    const coatColor = isReindeer ? 0x92400e : (index % 4 === 0 ? 0xf8fafc : 0xfde68a);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.35, metalness: 0.12 });
+    const saddleMat = new THREE.MeshStandardMaterial({
+      color: isReindeer ? 0x15803d : 0xbe123c,
+      roughness: 0.4
+    });
+    const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.25 });
+
+    // Corps galbé (cylindre horizontal + croupe & poitrail arrondis)
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.68, 14), bodyMat);
+    torso.rotation.x = Math.PI / 2;
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), bodyMat);
+    chest.position.set(0, 0.02, 0.32);
+    const rump = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 12), bodyMat);
+    rump.position.set(0, 0.02, -0.32);
+    animal.add(torso, chest, rump);
+
+    // Selle sculptée avec bordure dorée
+    const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.32, 14, 1, false, -Math.PI * 0.65, Math.PI * 1.3), saddleMat);
+    saddle.rotation.x = Math.PI / 2;
+    saddle.rotation.y = Math.PI;
+    saddle.position.y = 0.03;
+    const saddleTrim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 8, 16), goldTrimMat);
+    saddleTrim.position.set(0, 0.03, 0);
+    animal.add(saddle, saddleTrim);
+
+    // Encolure élancée & tête fine
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, 0.44, 12), bodyMat);
+    neck.position.set(0, 0.28, 0.42);
+    neck.rotation.x = 0.48;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), bodyMat);
+    head.position.set(0, 0.47, 0.54);
+    const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.095, 0.22, 12), bodyMat);
+    snout.rotation.x = Math.PI / 2 + 0.25;
+    snout.position.set(0, 0.43, 0.67);
+    animal.add(neck, head, snout);
+
+    // Oreilles + bois dorés (si renne) ou crinière dorée (si cheval)
+    [-0.07, 0.07].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.11, 8), bodyMat);
+      ear.position.set(ex, 0.58, 0.51);
+      ear.rotation.z = ex > 0 ? -0.25 : 0.25;
+      animal.add(ear);
+
+      if (isReindeer) {
+        const antler = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.24, 6), goldTrimMat);
+        antler.position.set(ex * 1.3, 0.66, 0.49);
+        antler.rotation.z = ex > 0 ? -0.38 : 0.38;
+        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.11, 6), goldTrimMat);
+        branch.position.set(ex * 1.6, 0.69, 0.52);
+        branch.rotation.x = 0.5;
+        animal.add(antler, branch);
+      }
+    });
+
+    if (!isReindeer) {
+      const mane = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.12), goldTrimMat);
+      mane.position.set(0, 0.33, 0.33);
+      mane.rotation.x = 0.48;
+      animal.add(mane);
+    }
+
+    // Queue panachée
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.34, 10), isReindeer ? bodyMat : goldTrimMat);
+    tail.position.set(0, -0.05, -0.56);
+    tail.rotation.x = -0.55;
+    animal.add(tail);
+
+    // 4 jambes en mouvement de galop (antérieurs levés, postérieurs tendus)
+    const legGeo = new THREE.CylinderGeometry(0.042, 0.028, 0.44, 8);
+    const hoofGeo = new THREE.CylinderGeometry(0.032, 0.036, 0.06, 8);
+    [
+      { x: -0.11, y: -0.22, z: 0.32, rx: -0.55 },
+      { x: 0.11, y: -0.20, z: 0.34, rx: -0.82 },
+      { x: -0.11, y: -0.24, z: -0.32, rx: 0.42 },
+      { x: 0.11, y: -0.24, z: -0.32, rx: 0.62 }
+    ].forEach((lg) => {
+      const legPivot = new THREE.Group();
+      legPivot.position.set(lg.x, -0.08, lg.z);
+      legPivot.rotation.x = lg.rx;
+      const legMesh = new THREE.Mesh(legGeo, bodyMat);
+      legMesh.position.y = -0.2;
+      const hoof = new THREE.Mesh(hoofGeo, goldTrimMat);
+      hoof.position.y = -0.42;
+      legPivot.add(legMesh, hoof);
+      animal.add(legPivot);
+    });
+
+    return animal;
+  }
+
+  const carouselGroup = new THREE.Group();
+  carouselGroup.position.set(10.5, 0, -17.5);
+  const cBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.25, 3.45, 0.36, 32),
+    new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.4 })
+  );
+  cBase.position.y = 0.18;
+  const cFloor = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.15, 3.15, 0.08, 32),
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })
+  );
+  cFloor.position.y = 0.38;
+  const cPole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.38, 0.44, 4.3, 20),
+    new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.65, roughness: 0.25 })
+  );
+  cPole.position.y = 2.15;
+  const cRoof = new THREE.Mesh(
+    new THREE.ConeGeometry(3.55, 1.85, 28),
+    new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.45 })
+  );
+  cRoof.position.y = 4.95;
+  const cRoofTrim = new THREE.Mesh(
+    new THREE.TorusGeometry(3.5, 0.1, 10, 32),
+    new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7 })
+  );
+  cRoofTrim.rotation.x = Math.PI / 2;
+  cRoofTrim.position.y = 4.04;
+  carouselGroup.add(cBase, cFloor, cPole, cRoof, cRoofTrim);
+
+  const carouselBulbMats = [];
+  const carouselRotor = new THREE.Group();
+  const carouselAnimals = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rod = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.038, 0.038, 3.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.75, roughness: 0.2 })
+    );
+    rod.position.set(Math.cos(a) * 2.35, 2.15, Math.sin(a) * 2.35);
+
+    const animal = buildCarouselAnimal(i);
+    const baseY = 1.25 + (i % 2) * 0.25;
+    animal.position.set(Math.cos(a) * 2.35, baseY, Math.sin(a) * 2.35);
+    // Oriente l'animal dans le sens tangentiel de rotation du manège (sens anti-horaire vu de dessus)
+    animal.rotation.y = -a + Math.PI;
+    carouselRotor.add(rod, animal);
+    carouselAnimals.push({ mesh: animal, baseY, phase: i * 0.85 });
+
+    const bMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 2.3
+    });
+    carouselBulbMats.push(bMat);
+    const roofBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), bMat);
+    roofBulb.position.set(Math.cos(a) * 3.45, 4.02, Math.sin(a) * 3.45);
+    carouselGroup.add(roofBulb);
+  }
+  const carouselLight = new THREE.PointLight(0xfde68a, 22, 28);
+  carouselLight.position.set(0, 3.6, 0);
+  const carouselOuterLight = new THREE.PointLight(0xffedd5, 14, 24);
+  carouselOuterLight.position.set(-2.2, 3.2, 3.2);
+  carouselGroup.add(carouselRotor, carouselLight, carouselOuterLight);
+  scene.add(carouselGroup);
+
+  // --- ATTRACTION 3 : GRANDE ROUE AVEC NACELLES VITRÉES DÉTAILLÉES ---
+  function buildFerrisGondola(index) {
+    const gondola = new THREE.Group();
+    const isCrimson = index % 2 === 0;
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: isCrimson ? 0xbe123c : 0xb45309,
+      metalness: 0.35,
+      roughness: 0.3
+    });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.72, roughness: 0.25 });
+    const glassGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      emissive: 0xfbbf24,
+      emissiveIntensity: 0.85,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.78
+    });
+
+    // Étrier de suspension articulé en haut de la nacelle
+    const pivotHub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 10), goldMat);
+    pivotHub.rotation.x = Math.PI / 2;
+    const hangerL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), goldMat);
+    hangerL.position.set(-0.22, -0.18, 0);
+    hangerL.rotation.z = -0.45;
+    const hangerR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), goldMat);
+    hangerR.position.set(0.22, -0.18, 0);
+    hangerR.rotation.z = 0.45;
+    gondola.add(pivotHub, hangerL, hangerR);
+
+    // Toit arrondi de la nacelle + pointe dorée
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.54, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), shellMat);
+    canopy.position.y = -0.42;
+    const canopyRim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.03, 8, 24), goldMat);
+    canopyRim.rotation.x = Math.PI / 2;
+    canopyRim.position.y = -0.42;
+    gondola.add(canopy, canopyRim);
+
+    // Cabine vitrée panoramique + 4 montants métalliques
+    const glassCabin = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.46, 0.48, 16), glassGlowMat);
+    glassCabin.position.y = -0.66;
+    gondola.add(glassCabin);
+
+    for (let p = 0; p < 6; p++) {
+      const pa = (p / 6) * Math.PI * 2;
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.5, 6), goldMat);
+      strut.position.set(Math.cos(pa) * 0.49, -0.66, Math.sin(pa) * 0.49);
+      gondola.add(strut);
+    }
+
+    // Coque inférieure arrondie + banquette intérieure
+    const lowerHull = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.34, 0.36, 16), shellMat);
+    lowerHull.position.y = -1.06;
+    const hullRim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.028, 8, 24), goldMat);
+    hullRim.rotation.x = Math.PI / 2;
+    hullRim.position.y = -0.89;
+    gondola.add(lowerHull, hullRim);
+
+    return gondola;
+  }
+
+  const wheelGroup = new THREE.Group();
+  wheelGroup.position.set(-15.5, 0, -1.5);
+  wheelGroup.rotation.y = Math.PI / 2.2;
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.35 });
+  const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 9.6, 12), legMat);
+  leg1.position.set(-2.3, 4.5, 0.42);
+  leg1.rotation.z = -0.25;
+  const leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 9.6, 12), legMat);
+  leg2.position.set(2.3, 4.5, 0.42);
+  leg2.rotation.z = 0.25;
+  const leg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 9.6, 12), legMat);
+  leg3.position.set(-2.3, 4.5, -0.42);
+  leg3.rotation.z = -0.25;
+  const leg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 9.6, 12), legMat);
+  leg4.position.set(2.3, 4.5, -0.42);
+  leg4.rotation.z = 0.25;
+  wheelGroup.add(leg1, leg2, leg3, leg4);
+
+  const rotor = new THREE.Group();
+  rotor.position.set(0, 8.6, 0);
+  // Double jante reliée pour encadrer les nacelles comme une vraie grande roue
+  const rimFront = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.13, 12, 48), legMat);
+  rimFront.position.z = 0.32;
+  const rimBack = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.13, 12, 48), legMat);
+  rimBack.position.z = -0.32;
+  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.08, 10, 40), legMat);
+  const hubCenter = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.55, 0.9, 18),
+    new THREE.MeshStandardMaterial({ color: 0xfde68a, metalness: 0.65 })
+  );
+  hubCenter.rotation.x = Math.PI / 2;
+  rotor.add(rimFront, rimBack, innerRing, hubCenter);
+
+  const wheelCabins = [];
+  const wheelBulbMats = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const spokeF = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 10.4, 6), legMat);
+    spokeF.rotation.z = a;
+    spokeF.position.z = 0.32;
+    const spokeB = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 10.4, 6), legMat);
+    spokeB.rotation.z = a;
+    spokeB.position.z = -0.32;
+    rotor.add(spokeF, spokeB);
+
+    const cabin = buildFerrisGondola(i);
+    cabin.position.set(Math.cos(a) * 5.2, Math.sin(a) * 5.2, 0);
+    rotor.add(cabin);
+    wheelCabins.push(cabin);
+
+    const wbMat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0xfb7185 : 0xfde68a,
+      emissive: i % 2 === 0 ? 0xfb7185 : 0xf59e0b,
+      emissiveIntensity: 2.3
+    });
+    wheelBulbMats.push(wbMat);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 8), wbMat);
+    b.position.set(Math.cos(a) * 5.38, Math.sin(a) * 5.38, 0.38);
+    rotor.add(b);
+  }
+  const wheelLight = new THREE.PointLight(0xfb7185, 22, 34);
+  wheelLight.position.set(0, 8.6, 2.5);
+  const wheelWarmLight = new THREE.PointLight(0xfde68a, 18, 32);
+  wheelWarmLight.position.set(0, 7.5, -2.5);
+  wheelGroup.add(rotor, wheelLight, wheelWarmLight);
+  scene.add(wheelGroup);
+
+  // =====================================================================
+  // SYSTÈME DE BOUTONS DYNAMIQUES iPHONE AU-DESSUS DES ATTRACTIONS
+  // =====================================================================
+  const floatingSwitchesContainer = document.getElementById('floatingSwitches');
+
+  const ATTRACTIONS_CONTROLS = [
+    {
+      id: 'tree',
+      label: '🎄 Grand Sapin',
+      anchor: new THREE.Vector3(0, 11.4, -10.5),
+      isOn: true,
+      setState(on) {
+        this.isOn = on;
+        treeLight.intensity = on ? 24 : 0;
+        treeBaseLight.intensity = on ? 14 : 0;
+        treeBulbMats.forEach((m) => (m.emissiveIntensity = on ? 2.6 : 0.05));
+        this.switchBtn.classList.toggle('on', on);
+      }
+    },
+    {
+      id: 'carousel',
+      label: '🎠 Carrousel',
+      anchor: new THREE.Vector3(10.5, 6.4, -17.5),
+      isOn: true,
+      setState(on) {
+        this.isOn = on;
+        carouselLight.intensity = on ? 20 : 0;
+        carouselOuterLight.intensity = on ? 14 : 0;
+        carouselBulbMats.forEach((m) => (m.emissiveIntensity = on ? 2.5 : 0.05));
+        this.switchBtn.classList.toggle('on', on);
+      }
+    },
+    {
+      id: 'wheel',
+      label: '🎡 Grande Roue',
+      anchor: new THREE.Vector3(-15.5, 14.8, -1.5),
+      isOn: true,
+      setState(on) {
+        this.isOn = on;
+        wheelLight.intensity = on ? 22 : 0;
+        wheelWarmLight.intensity = on ? 18 : 0;
+        wheelBulbMats.forEach((m) => (m.emissiveIntensity = on ? 2.5 : 0.05));
+        this.switchBtn.classList.toggle('on', on);
+      }
+    }
+  ];
+
+  ATTRACTIONS_CONTROLS.forEach((attr) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ios-pill-wrapper';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'ios-pill-label';
+    lbl.textContent = attr.label;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ios-switch on';
+    btn.innerHTML = '<span class="ios-switch-knob"></span>';
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playChime(attr.isOn ? 380 : 620, 0.16, 'sine');
+      attr.setState(!attr.isOn);
+    });
+
+    wrap.append(lbl, btn);
+    floatingSwitchesContainer.appendChild(wrap);
+    attr.domEl = wrap;
+    attr.switchBtn = btn;
+  });
+
+  function updateFloatingSwitchesProjection() {
+    const tempV = new THREE.Vector3();
+    ATTRACTIONS_CONTROLS.forEach((attr) => {
+      tempV.copy(attr.anchor);
+      // Vérifie si l'attraction est devant la caméra
+      const toAttr = tempV.clone().sub(camera.position);
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      if (toAttr.dot(forward) <= 0.5) {
+        attr.domEl.style.opacity = '0';
+        attr.domEl.style.pointerEvents = 'none';
+        return;
+      }
+
+      tempV.project(camera);
+      const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-tempV.y * 0.5 + 0.5) * window.innerHeight;
+
+      if (sx < 30 || sx > window.innerWidth - 30 || sy < 45 || sy > window.innerHeight - 150) {
+        attr.domEl.style.opacity = '0';
+        attr.domEl.style.pointerEvents = 'none';
+      } else {
+        attr.domEl.style.opacity = '1';
+        attr.domEl.style.pointerEvents = 'auto';
+        attr.domEl.style.left = `${sx}px`;
+        attr.domEl.style.top = `${sy}px`;
+      }
+    });
+  }
+
+  // =====================================================================
+  // 12. BONSHOMMES DE NEIGE INTERACTIFS (SE SÉPARENT AU SOL ET SE REFORMENT)
+  // =====================================================================
+  const snowmenList = [];
+
+  function buildInteractiveSnowman(x, z, rotY = 0) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, getTerrainHeight(x, z), z);
+    pivot.rotation.y = rotY;
+
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 14), mat);
+    b1.position.y = 0.48;
+
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 14), mat);
+    b2.position.y = 1.22;
+
+    const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 14), mat);
+    b3.position.y = 1.78;
+
+    const carrot = new THREE.Mesh(
+      new THREE.ConeGeometry(0.05, 0.25, 8),
+      new THREE.MeshStandardMaterial({ color: 0xf97316 })
+    );
+    carrot.rotation.x = Math.PI / 2;
+    carrot.position.set(0, 1.78, 0.32);
+
+    const scarf = new THREE.Mesh(
+      new THREE.TorusGeometry(0.3, 0.07, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0xe11d48 })
+    );
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 1.52;
+
+    pivot.add(b1, b2, b3, carrot, scarf);
+    scene.add(pivot);
+
+    const parts = [
+      {
+        mesh: b1,
+        restPos: new THREE.Vector3(0, 0.48, 0),
+        restRot: new THREE.Euler(0, 0, 0),
+        groundY: 0.46,
+        pos: new THREE.Vector3(0, 0.48, 0),
+        vel: new THREE.Vector3(),
+        angVel: new THREE.Vector3()
+      },
+      {
+        mesh: b2,
+        restPos: new THREE.Vector3(0, 1.22, 0),
+        restRot: new THREE.Euler(0, 0, 0),
+        groundY: 0.35,
+        pos: new THREE.Vector3(0, 1.22, 0),
+        vel: new THREE.Vector3(),
+        angVel: new THREE.Vector3()
+      },
+      {
+        mesh: b3,
+        restPos: new THREE.Vector3(0, 1.78, 0),
+        restRot: new THREE.Euler(0, 0, 0),
+        groundY: 0.25,
+        pos: new THREE.Vector3(0, 1.78, 0),
+        vel: new THREE.Vector3(),
+        angVel: new THREE.Vector3()
+      },
+      {
+        mesh: carrot,
+        restPos: new THREE.Vector3(0, 1.78, 0.32),
+        restRot: new THREE.Euler(Math.PI / 2, 0, 0),
+        groundY: 0.06,
+        pos: new THREE.Vector3(0, 1.78, 0.32),
+        vel: new THREE.Vector3(),
+        angVel: new THREE.Vector3()
+      },
+      {
+        mesh: scarf,
+        restPos: new THREE.Vector3(0, 1.52, 0),
+        restRot: new THREE.Euler(Math.PI / 2, 0, 0),
+        groundY: 0.07,
+        pos: new THREE.Vector3(0, 1.52, 0),
+        vel: new THREE.Vector3(),
+        angVel: new THREE.Vector3()
+      }
+    ];
+
+    const smState = {
+      pivot,
+      parts,
+      fallen: false,
+      recoverAt: 0
+    };
+
+    pivot.traverse((child) => {
+      if (child.isMesh) {
+        child.userData.onInteract = () => {
+          if (smState.fallen) return;
+          smState.fallen = true;
+          smState.recoverAt = performance.now() + 8000;
+
+          // Éjecte chaque partie dans une direction différente pour qu'elles roulent au sol
+          const impulses = [
+            new THREE.Vector3(-1.3, 1.6, 0.8),
+            new THREE.Vector3(1.5, 2.4, -0.9),
+            new THREE.Vector3(0.4, 3.3, 1.8),
+            new THREE.Vector3(-1.8, 3.6, 1.5),
+            new THREE.Vector3(1.7, 2.7, 1.2)
+          ];
+          smState.parts.forEach((p, idx) => {
+            p.pos.copy(p.restPos);
+            p.vel.copy(impulses[idx]);
+            p.angVel.set(
+              (Math.random() - 0.5) * 8,
+              (Math.random() - 0.5) * 8,
+              (Math.random() - 0.5) * 8
+            );
+          });
+
+          playChime(240, 0.25, 'triangle');
+          statusMsg.textContent = '« ⛄ Patatras ! Toutes ses boules de neige se sont dispersées au sol... Il va se reformer dans 8 secondes ! »';
+        };
+        interactiveObjects.push(child);
+      }
+    });
+
+    snowmenList.push(smState);
+  }
+  buildInteractiveSnowman(-4.2, -4.5, 0.5);
+  buildInteractiveSnowman(4.2, -4.5, -0.5);
+  buildInteractiveSnowman(-8.5, -16.5, 0.4);
+
+  // Grand Cadeau final au pied du sapin (0, -7.6)
+  const giftGroup = new THREE.Group();
+  const giftY = getTerrainHeight(0, -7.6) + 0.6;
+  giftGroup.position.set(0, giftY, -7.6);
+
+  const giftBoxMat = new THREE.MeshStandardMaterial({
+    color: 0xe11d48,
+    emissive: 0xf43f5e,
+    emissiveIntensity: 0.0,
+    roughness: 0.32
+  });
+  const giftRibMat = new THREE.MeshStandardMaterial({
+    color: 0xfde68a,
+    emissive: 0xfbbf24,
+    emissiveIntensity: 0.0,
+    metalness: 0.35
+  });
+  const giftBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.3), giftBoxMat);
+  const rib1 = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.13, 0.24), giftRibMat);
+  const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.13, 1.34), giftRibMat);
+  const bow = new THREE.Mesh(new THREE.TorusKnotGeometry(0.3, 0.08, 28, 8), giftRibMat);
+  bow.position.y = 0.68;
+
+  const giftHaloRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.05, 1.42, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xfde68a,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0
+    })
+  );
+  giftHaloRing.rotation.x = -Math.PI / 2;
+  giftHaloRing.position.y = -0.52;
+
+  const giftBeaconLight = new THREE.PointLight(0xfde68a, 0, 12);
+  giftBeaconLight.position.set(0, 1.4, 0);
+
+  giftGroup.add(giftBox, rib1, rib2, bow, giftHaloRing, giftBeaconLight);
+  scene.add(giftGroup);
+
+  giftGroup.traverse((child) => {
+    if (child.isMesh) {
+      child.userData.onInteract = () => {
+        const doneCount = MISSIONS.filter((x) => x.collected).length;
+        if (doneCount < MISSIONS.length) {
+          playChime(330, 0.2);
+          statusMsg.textContent = `« Cadeau verrouillé ! Il te reste encore ${MISSIONS.length - doneCount} objet(s) à trouver dans les devantures. »`;
+          return;
+        }
+        document.getElementById('centerGiftPrompt').classList.remove('visible');
+        trigger3DFireworksShow(15000);
+        inviteOverlay.classList.add('open');
+      };
+      interactiveObjects.push(child);
+    }
+  });
+
+  // =====================================================================
+  // 13. LISTE DES MISSIONS (BARRÉES EN BAS) & INVENTAIRE
+  // =====================================================================
+  const missionListEl = document.getElementById('missionList');
+  const missionCountBadge = document.getElementById('missionCountBadge');
+  const toggleMissionsBtn = document.getElementById('toggleMissionsBtn');
+  const invSlotsEl = document.getElementById('invSlots');
+  const invStatusText = document.getElementById('invStatusText');
+  const statusMsg = document.getElementById('statusMsg');
+  const inviteOverlay = document.getElementById('inviteOverlay');
+
+  function renderMissionsAndInventory() {
+    const doneCount = MISSIONS.filter((m) => m.collected).length;
+    missionCountBadge.textContent = `${doneCount} / ${MISSIONS.length}`;
+    toggleMissionsBtn.textContent = `📜 Missions (${doneCount}/${MISSIONS.length})`;
+
+    const remaining = MISSIONS.length - doneCount;
+    invStatusText.textContent =
+      remaining > 0 ? `${remaining} objet(s) à récupérer` : 'Tous les objets récupérés !';
+
+    const sortedMissions = [
+      ...MISSIONS.filter((m) => !m.collected),
+      ...MISSIONS.filter((m) => m.collected)
+    ];
+
+    const completeBannerHtml =
+      doneCount === MISSIONS.length
+        ? `<li class="inventory-complete-banner">
+             <span class="check-big">✅</span>
+             <strong>Validé · Inventaire complet !</strong>
+             <span>Tous les trésors ont été trouvés. Va récupérer ton cadeau au pied du Grand Sapin !</span>
+           </li>`
+        : '';
+
+    missionListEl.innerHTML =
+      completeBannerHtml +
+      sortedMissions
+        .map(
+          (m) => `
+        <li class="mission-item ${m.collected ? 'completed' : ''}">
+          <strong>${m.collected ? '✅' : m.icon} ${m.title}</strong>
+          <span>${m.clue}</span>
+        </li>
+      `
+        )
+        .join('');
+
+    invSlotsEl.innerHTML = MISSIONS.map(
+      (m) => `
+      <div class="inv-slot ${m.collected ? 'collected' : ''}">
+        <span class="slot-icon">${m.icon}</span>
+        <span class="slot-name">${m.collected ? m.title : 'À trouver'}</span>
+      </div>
+    `
+    ).join('');
+  }
+
+  let targetYaw = null;
+  let targetPitch = null;
+
+  function collectMissionItem(id) {
+    const mission = MISSIONS.find((m) => m.id === id);
+    if (!mission || mission.collected) return;
+
+    mission.collected = true;
+    const meshObj = collectibleMeshes.find((c) => c.id === id);
+    if (meshObj) meshObj.holder.visible = false;
+
+    playChime(659.25, 0.22);
+    setTimeout(() => playChime(880, 0.3), 140);
+
+    renderMissionsAndInventory();
+
+    const doneCount = MISSIONS.filter((m) => m.collected).length;
+    if (doneCount === MISSIONS.length) {
+      // Ouvre le panneau de gauche pour afficher le gros bandeau "Validé · Inventaire complet"
+      missionPanel.classList.remove('collapsed');
+
+      // Illumine le Grand Sapin et toutes les attractions + lance les feux d'artifice
+      ATTRACTIONS_CONTROLS.forEach((attr) => attr.setState(true));
+      trigger3DFireworksShow(22000);
+
+      // Ramène automatiquement le joueur au point de départ (0, 20) avec vue panoramique sur le Grand Sapin et le cadeau
+      moveToPosition(0, 20, null, false);
+      targetYaw = 0;
+      targetPitch = 0.08;
+
+      // Affiche le message subtil au centre de l'écran
+      document.getElementById('centerGiftPrompt').classList.add('visible');
+      statusMsg.textContent =
+        "🎆 Le Grand Sapin s'illumine ! Avance jusqu'au pied du sapin pour récupérer ton cadeau !";
+    } else {
+      statusMsg.textContent = `« ✨ Bien joué ! ${mission.icon} ${mission.title} ajouté à ton inventaire ! (${doneCount}/5) »`;
+    }
+  }
+
+  renderMissionsAndInventory();
+
+  // =====================================================================
+  // 14. NEIGE 3D & FEUX D'ARTIFICE 3D SUR TOUT LE VILLAGE
+  // =====================================================================
+  const snowCount = 650;
+  const snowGeo = new THREE.BufferGeometry();
+  const snowPos = new Float32Array(snowCount * 3);
+  for (let i = 0; i < snowCount; i++) {
+    snowPos[i * 3] = (Math.random() - 0.5) * 70;
+    snowPos[i * 3 + 1] = Math.random() * 30;
+    snowPos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+  }
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+  const snowPoints = new THREE.Points(
+    snowGeo,
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.85 })
+  );
+  scene.add(snowPoints);
+
+  const fireworkBursts = [];
+  const FW_COLORS = [0xfde68a, 0xfb7185, 0x34d399, 0x38bdf8, 0xf59e0b, 0xf472b6];
+
+  function launch3DFirework() {
+    // Feux d'artifice répartis dans tout le ciel du village (entrée, allée, sapin, fond)
+    const cx = (Math.random() - 0.5) * 34;
+    const cy = 12 + Math.random() * 10;
+    const cz = -22 + Math.random() * 42;
+    const count = 80;
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const vels = [];
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = cx;
+      pos[i * 3 + 1] = cy;
+      pos[i * 3 + 2] = cz;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const speed = 0.15 + Math.random() * 0.23;
+      vels.push({
+        vx: Math.sin(phi) * Math.cos(theta) * speed,
+        vy: Math.cos(phi) * speed,
+        vz: Math.sin(phi) * Math.sin(theta) * speed
+      });
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const col = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const mat = new THREE.PointsMaterial({ color: col, size: 0.56, transparent: true, opacity: 1 });
+    const pts = new THREE.Points(geo, mat);
+    scene.add(pts);
+    fireworkBursts.push({ pts, vels, life: 1 });
+    playChime(240 + Math.random() * 180, 0.25, 'triangle');
+  }
+
+  let fwTimer = null;
+  function trigger3DFireworksShow(durationMs = 15000) {
+    launch3DFirework();
+    setTimeout(launch3DFirework, 260);
+    setTimeout(launch3DFirework, 520);
+    if (!fwTimer) {
+      fwTimer = setInterval(launch3DFirework, 620);
+      setTimeout(() => {
+        clearInterval(fwTimer);
+        fwTimer = null;
+      }, durationMs);
+    }
+  }
+
+  // =====================================================================
+  // 15. CONTRÔLES : DIFFÉRENCE NETTE ENTRE "AVANCER" ET "CLIQUER SUR UN ÉLÉMENT"
+  // =====================================================================
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let isDragging = false;
+  let downPos = { x: 0, y: 0 };
+  let lastPos = { x: 0, y: 0 };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    targetYaw = null;
+    targetPitch = null;
+    downPos = { x: e.clientX, y: e.clientY };
+    lastPos = { x: e.clientX, y: e.clientY };
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastPos.x;
+    const dy = e.clientY - lastPos.y;
+    lastPos = { x: e.clientX, y: e.clientY };
+
+    yaw += dx * 0.0042;
+    pitch = THREE.MathUtils.clamp(pitch + dy * 0.0035, -0.55, 0.65);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    isDragging = false;
+    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    if (dist > 8) return;
+
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+
+    // 1. PRIORITÉ ABSOLUE AUX INTERACTIONS (Vendeurs, Objets cachés, Bonshommes de neige, Cadeau)
+    // Cliquer dessus déclenche l'action SANS JAMAIS déplacer le joueur !
+    const interactHits = raycaster.intersectObjects(interactiveObjects, false);
+    if (interactHits.length > 0 && interactHits[0].object.userData.onInteract) {
+      interactHits[0].object.userData.onInteract();
+      return;
+    }
+
+    // 2. DÉPLACEMENT UNIQUEMENT SUR LES ANNEAUX AU SOL (ou sol enneigé libre loin des stands)
+    const moveHits = raycaster.intersectObjects(movementNodes, false);
+    if (moveHits.length > 0 && moveHits[0].object.userData.onMove) {
+      moveHits[0].object.userData.onMove();
+      return;
+    }
+
+    // Vérifie si le clic touche la géométrie d'un stand/objet décoratif : si oui, on bloque tout déplacement
+    const allSceneHits = raycaster.intersectObjects(scene.children, true);
+    if (allSceneHits.length > 0 && allSceneHits[0].object !== groundMesh) {
+      // L'utilisateur a cliqué sur un élément de stand ou un décor : on ne se déplace pas !
+      return;
+    }
+
+    const groundHit = raycaster.intersectObject(groundMesh, false);
+    if (groundHit.length > 0) {
+      const pt = groundHit[0].point;
+      if (pt.y < 1.2 && Math.hypot(pt.x - camPos.x, pt.z - camPos.z) < 22) {
+        moveToPosition(pt.x, pt.z, null, true);
+      }
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 'z') {
+      moveToPosition(targetCamPos.x + forward.x * 3.5, targetCamPos.z + forward.z * 3.5, null, true);
+    } else if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') {
+      moveToPosition(targetCamPos.x - forward.x * 3.5, targetCamPos.z - forward.z * 3.5, null, true);
+    } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'a') {
+      moveToPosition(targetCamPos.x - right.x * 3.0, targetCamPos.z - right.z * 3.0, null, true);
+    } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+      moveToPosition(targetCamPos.x + right.x * 3.0, targetCamPos.z + right.z * 3.0, null, true);
+    }
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    document.getElementById('welcomeOverlay').classList.add('hidden');
+    startBackgroundMusic();
+  });
+
+  document.getElementById('openHelpBtn').addEventListener('click', () => {
+    document.getElementById('welcomeOverlay').classList.remove('hidden');
+  });
+
+  const missionPanel = document.getElementById('missionPanel');
+  toggleMissionsBtn.addEventListener('click', () => {
+    missionPanel.classList.toggle('collapsed');
+  });
+
+  let generatedVoucherBlob = null;
+  let generatedVoucherDataUrl = null;
+
+  function renderGiftVoucherCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1440;
+    const ctx = c.getContext('2d');
+
+    // Fond dégradé festif Sapin Nuit, Neige & Or Chaud
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 1440);
+    bgGrad.addColorStop(0, '#12332a');
+    bgGrad.addColorStop(0.55, '#0b1e22');
+    bgGrad.addColorStop(1, '#07111a');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 1440);
+
+    // Étoiles dorées en arrière-plan
+    for (let i = 0; i < 95; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(253, 230, 138, 0.45)' : 'rgba(255, 255, 255, 0.35)';
+      ctx.beginPath();
+      ctx.arc((i * 197) % 1080, (i * 313) % 1440, (i % 3) + 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Double cadre doré élégant
+    ctx.strokeStyle = '#f5d08a';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(46, 46, 988, 1348);
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(68, 68, 944, 1304);
+
+    // En-tête
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦ CASE N°6 · CALENDRIER DE L\'AVENT · M + T · 224 ✦', 540, 155);
+
+    // Titre principal
+    ctx.font = 'italic bold 78px Georgia, serif';
+    ctx.fillStyle = '#fff7ed';
+    ctx.fillText('Bon pour un', 540, 275);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'italic bold 88px Georgia, serif';
+    ctx.fillText('Marché de Noël', 540, 370);
+
+    // Ligne de séparation dorée
+    ctx.strokeStyle = 'rgba(245, 208, 138, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(220, 425);
+    ctx.lineTo(860, 425);
+    ctx.stroke();
+
+    // Sous-titre
+    ctx.fillStyle = '#ffe4e6';
+    ctx.font = '34px sans-serif';
+    ctx.fillText('Invitation officielle pour une sortie magique tous les deux :', 540, 495);
+
+    // Encadré des avantages inclus
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath();
+    ctx.roundRect(110, 550, 860, 560, 32);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 208, 138, 0.5)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const perks = [
+      ['✨', 'Balade féerique main dans la main sous les guirlandes'],
+      ['🧇', 'Gourmandises illimitées : gaufres, churros, crêpes, marrons'],
+      ['☕', 'Boisson chaude au choix : chocolat chaud ou vin chaud'],
+      ['🎡', 'Tour de Grande Roue & nos plus belles photos ensemble'],
+      ['💖', 'Pass VIP illimité valable dès que tu le souhaites !']
+    ];
+
+    ctx.textAlign = 'left';
+    perks.forEach(([emoji, text], idx) => {
+      const py = 640 + idx * 96;
+      ctx.font = '42px sans-serif';
+      ctx.fillText(emoji, 155, py);
+      ctx.fillStyle = '#fff7ed';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(text, 225, py - 4);
+    });
+
+    // Pied de carte
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fb7185';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.fillText('♥  M + T · 224  ♥', 540, 1215);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '26px sans-serif';
+    ctx.fillText('Débloqué après avoir réuni les 5 trésors du Grand Village de Noël', 540, 1280);
+
+    return c;
+  }
+
+  async function shareOrSaveVoucherImage() {
+    if (!generatedVoucherDataUrl) return;
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+    if (isMobile && generatedVoucherBlob && navigator.canShare) {
+      try {
+        const file = new File([generatedVoucherBlob], 'Bon-Marche-de-Noel-M-T-224.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Bon pour un Marché de Noël · M + T',
+            text: 'Mon bon cadeau débloqué dans le Village de Noël ! 🎄✨'
+          });
+          return;
+        }
+      } catch (err) {
+        // Si l'utilisateur annule ou si le partage direct échoue, on ouvre l'image en plein écran pour appui long -> Enregistrer dans Photos
+      }
+    }
+
+    // Téléchargement direct sur PC (ou fallback mobile)
+    const link = document.createElement('a');
+    link.href = generatedVoucherDataUrl;
+    link.download = 'Bon-Marche-de-Noel-M-T-224.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  document.getElementById('saveGiftBtn').addEventListener('click', () => {
+    const voucherCanvas = renderGiftVoucherCanvas();
+    generatedVoucherDataUrl = voucherCanvas.toDataURL('image/png');
+    voucherCanvas.toBlob((blob) => {
+      generatedVoucherBlob = blob;
+    }, 'image/png');
+
+    const previewImg = document.getElementById('giftVoucherPreview');
+    previewImg.src = generatedVoucherDataUrl;
+    previewImg.style.display = 'block';
+    document.getElementById('tapImageHint').style.display = 'block';
+    document.getElementById('acceptedBox').style.display = 'block';
+
+    const saveBtn = document.getElementById('saveGiftBtn');
+    saveBtn.textContent = '✅ Cadeau enregistré ! (Cliquer pour télécharger / partager)';
+    document.getElementById('saveFeedbackText').textContent = '🎉 Bon cadeau généré et enregistré !';
+
+    trigger3DFireworksShow(12000);
+
+    // Déclenche automatiquement le téléchargement sur PC
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (!isMobile) {
+      const link = document.createElement('a');
+      link.href = generatedVoucherDataUrl;
+      link.download = 'Bon-Marche-de-Noel-M-T-224.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  });
+
+  // Clic sur l'aperçu du bon cadeau : sur téléphone ouvre le menu Partager / Enregistrer dans Photos, sur PC télécharge
+  document.getElementById('giftVoucherPreview').addEventListener('click', () => {
+    shareOrSaveVoucherImage();
+  });
+
+  const viewRewardBtn = document.getElementById('viewRewardBtn');
+
+  document.getElementById('closeInviteBtn').addEventListener('click', () => {
+    inviteOverlay.classList.remove('open');
+    viewRewardBtn.style.display = 'flex';
+    statusMsg.textContent = "« 🎄 Bonne balade dans le village ! Appuie sur « 🎁 Voir ma récompense » en haut quand tu veux revoir ton bon. »";
+  });
+
+  viewRewardBtn.addEventListener('click', () => {
+    playChime(659.25, 0.22);
+    trigger3DFireworksShow(12000);
+    inviteOverlay.classList.add('open');
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // =====================================================================
+  // 16. BOUCLE D'ANIMATION
+  // =====================================================================
+  const clock = new THREE.Clock();
+  const lookDir = new THREE.Vector3();
+  const vendorWorldPos = new THREE.Vector3();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    const t = clock.getElapsedTime();
+    const nowMs = performance.now();
+
+    camPos.lerp(targetCamPos, Math.min(1, dt * 3.2));
+    if (targetYaw !== null) {
+      // Ramène la vue vers le Grand Sapin (yaw = 0) en prenant le chemin angulaire le plus court
+      let diff = ((targetYaw - yaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      yaw += diff * Math.min(1, dt * 3.5);
+      if (Math.abs(diff) < 0.01) {
+        yaw = targetYaw;
+        targetYaw = null;
+      }
+    }
+    if (targetPitch !== null) {
+      pitch = THREE.MathUtils.lerp(pitch, targetPitch, Math.min(1, dt * 3.5));
+      if (Math.abs(targetPitch - pitch) < 0.005) {
+        pitch = targetPitch;
+        targetPitch = null;
+      }
+    }
+    camera.position.copy(camPos);
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+
+    // Mise à jour des interrupteurs iPhone au-dessus des attractions
+    updateFloatingSwitchesProjection();
+
+    updateStreetViewArrows(t);
+
+    // Animation des marchands dans le creux des cabanes + apparition de la petite bulle quand on les regarde
+    camera.getWorldDirection(lookDir);
+    vendorsList.forEach((v, idx) => {
+      v.rig.rightArm.rotation.x = -0.35 + Math.sin(t * 3.4 + idx) * 0.25;
+      v.rig.rightArm.rotation.z = -0.25 + Math.cos(t * 2.8 + idx) * 0.15;
+      v.rig.leftArm.rotation.x = -0.2 + Math.cos(t * 2.5 + idx) * 0.18;
+      v.rig.headGroup.rotation.y = Math.sin(t * 1.6 + idx) * 0.25;
+
+      v.rig.person.getWorldPosition(vendorWorldPos);
+      vendorWorldPos.y += 1.4;
+      const toVendor = vendorWorldPos.sub(camera.position);
+      const dist = toVendor.length();
+      const angleDot = toVendor.normalize().dot(lookDir);
+
+      // La petite bulle 💬 apparaît uniquement quand le joueur est assez proche et regarde le marchand !
+      const isLookingAtVendor = dist < 13.5 && angleDot > 0.86;
+      v.targetOpacity = isLookingAtVendor ? 1 : 0;
+      v.bubbleMat.opacity = THREE.MathUtils.lerp(v.bubbleMat.opacity, v.targetOpacity, Math.min(1, dt * 8));
+      v.bubbleSprite.position.y = 2.28 + Math.sin(t * 3.5 + idx) * 0.04;
+    });
+
+    // Animation des bonshommes de neige (explosion en morceaux au sol + reconstitution au bout de 8s)
+    snowmenList.forEach((sm) => {
+      if (sm.fallen) {
+        if (nowMs >= sm.recoverAt) {
+          sm.fallen = false;
+        } else {
+          sm.parts.forEach((p) => {
+            p.vel.y -= 9.8 * dt;
+            p.pos.addScaledVector(p.vel, dt);
+
+            if (p.pos.y <= p.groundY) {
+              p.pos.y = p.groundY;
+              if (Math.abs(p.vel.y) > 0.45) {
+                p.vel.y = -p.vel.y * 0.35;
+              } else {
+                p.vel.y = 0;
+              }
+              p.vel.x *= Math.max(0, 1 - 4.2 * dt);
+              p.vel.z *= Math.max(0, 1 - 4.2 * dt);
+              p.angVel.multiplyScalar(Math.max(0, 1 - 4.5 * dt));
+            }
+
+            p.mesh.position.copy(p.pos);
+            p.mesh.rotation.x += p.angVel.x * dt;
+            p.mesh.rotation.y += p.angVel.y * dt;
+            p.mesh.rotation.z += p.angVel.z * dt;
+          });
+        }
+      } else {
+        // Reconstitution fluide de chaque composant vers sa position d'origine
+        sm.parts.forEach((p) => {
+          p.pos.lerp(p.restPos, Math.min(1, dt * 6.0));
+          p.mesh.position.copy(p.pos);
+          p.mesh.rotation.x = THREE.MathUtils.lerp(p.mesh.rotation.x, p.restRot.x, Math.min(1, dt * 6.0));
+          p.mesh.rotation.y = THREE.MathUtils.lerp(p.mesh.rotation.y, p.restRot.y, Math.min(1, dt * 6.0));
+          p.mesh.rotation.z = THREE.MathUtils.lerp(p.mesh.rotation.z, p.restRot.z, Math.min(1, dt * 6.0));
+        });
+      }
+    });
+
+    // Animation des PNJ visiteurs
+    npcCrowd.forEach((npc) => {
+      if (npc.mode === 'walk') {
+        const target = npc.path[npc.targetIdx];
+        const dx = target.x - npc.rig.person.position.x;
+        const dz = target.z - npc.rig.person.position.z;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist < 0.35) {
+          npc.targetIdx = (npc.targetIdx + 1) % npc.path.length;
+        } else {
+          const vx = (dx / dist) * npc.speed * dt;
+          const vz = (dz / dist) * npc.speed * dt;
+          npc.rig.person.position.x += vx;
+          npc.rig.person.position.z += vz;
+          npc.rig.person.position.y = getTerrainHeight(
+            npc.rig.person.position.x,
+            npc.rig.person.position.z
+          );
+          npc.rig.person.rotation.y = Math.atan2(dx, dz);
+        }
+
+        const walkCycle = Math.sin(t * 6.5 + npc.phase);
+        npc.rig.leftLeg.rotation.x = walkCycle * 0.55;
+        npc.rig.rightLeg.rotation.x = -walkCycle * 0.55;
+        npc.rig.leftArm.rotation.x = -walkCycle * 0.42;
+        npc.rig.rightArm.rotation.x = walkCycle * 0.42;
+      } else {
+        npc.rig.rightArm.rotation.x = -0.55 + Math.sin(t * 3.6 + npc.phase) * 0.28;
+        npc.rig.headGroup.rotation.x = Math.sin(t * 2.8 + npc.phase) * 0.1;
+        npc.rig.headGroup.rotation.y = Math.cos(t * 1.9 + npc.phase) * 0.15;
+      }
+    });
+
+    // Scintillement discret des objets réalistes
+    collectibleMeshes.forEach((c, idx) => {
+      if (!c.holder.visible) return;
+      c.mesh.rotation.y += dt * 0.55;
+      const sc = 0.65 + Math.sin(t * 5 + idx) * 0.4;
+      c.sparkle.scale.setScalar(Math.max(0.2, sc));
+    });
+
+    // Rotation douce de la grande roue et du carrousel + galop vertical des animaux
+    rotor.rotation.z += dt * 0.24;
+    wheelCabins.forEach((c) => (c.rotation.z = -rotor.rotation.z));
+    carouselRotor.rotation.y += dt * 0.55;
+    carouselAnimals.forEach((an) => {
+      an.mesh.position.y = an.baseY + Math.sin(t * 2.8 + an.phase) * 0.16;
+    });
+
+    // Animation "Viens me chercher !" du grand cadeau une fois les 5 objets réunis
+    if (MISSIONS.every((m) => m.collected)) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
+      giftGroup.position.y = giftY + Math.abs(Math.sin(t * 4.2)) * 0.9;
+      giftGroup.rotation.y += dt * 2.1;
+      const s = 1 + pulse * 0.14;
+      giftGroup.scale.set(s, s, s);
+
+      giftBoxMat.emissiveIntensity = 0.35 + pulse * 1.45;
+      giftRibMat.emissiveIntensity = 0.4 + pulse * 1.6;
+      giftBeaconLight.intensity = 4 + pulse * 14;
+
+      giftHaloRing.material.opacity = 0.35 + pulse * 0.6;
+      const ringScale = 1 + pulse * 0.55;
+      giftHaloRing.scale.set(ringScale, ringScale, 1);
+    }
+
+    // Chute des flocons
+    const sAttr = snowPoints.geometry.attributes.position;
+    for (let i = 0; i < snowCount; i++) {
+      let y = sAttr.getY(i) - dt * 2.1;
+      if (y < 0) y = 30;
+      sAttr.setY(i, y);
+    }
+    sAttr.needsUpdate = true;
+
+    // Feux d'artifice 3D
+    for (let i = fireworkBursts.length - 1; i >= 0; i--) {
+      const fw = fireworkBursts[i];
+      fw.life -= dt * 0.65;
+      if (fw.life <= 0) {
+        scene.remove(fw.pts);
+        fw.pts.geometry.dispose();
+        fw.pts.material.dispose();
+        fireworkBursts.splice(i, 1);
+        continue;
+      }
+      const pAttr = fw.pts.geometry.attributes.position;
+      for (let j = 0; j < fw.vels.length; j++) {
+        const v = fw.vels[j];
+        pAttr.setXYZ(
+          j,
+          pAttr.getX(j) + v.vx,
+          pAttr.getY(j) + v.vy,
+          pAttr.getZ(j) + v.vz
+        );
+        v.vy -= 0.004;
+      }
+      pAttr.needsUpdate = true;
+      fw.pts.material.opacity = fw.life;
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+</body>
+</html>
